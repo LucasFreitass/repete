@@ -82,6 +82,24 @@ describe('última carga', () => {
   })
 })
 
+describe('corrigir um treino feito', () => {
+  it('muda o exercício e leva as cargas junto', async () => {
+    const id = await iniciar()
+    await concluir(id, 'om-1', 40, 12)
+    await concluir(id, 'om-2', 8, 15)
+    await sessoes.finalizarSessao(id, db)
+    await sessoes.corrigirExercicio(id, 'om-1', 'desenvolvimento-maquina', db)
+
+    const itens = (await db.sessoes.get(id))?.itens
+    expect(itens?.[0]?.exercicioId).toBe('desenvolvimento-maquina')
+    expect(itens?.[1]?.exercicioId).toBe('elevacao-lateral')
+    const ultimas = (exercicio: string) => sessoes.ultimasSeries(exercicio, 'praia', null, db)
+    expect(await ultimas('desenvolvimento-maquina')).toMatchObject([{ carga: 40, reps: 12 }])
+    expect(await ultimas('desenvolvimento-halteres')).toEqual([])
+    expect(await ultimas('elevacao-lateral')).toMatchObject([{ carga: 8, reps: 15 }])
+  })
+})
+
 describe('backup', () => {
   it('restaura tudo em outro aparelho', async () => {
     const id = await iniciar()
@@ -147,6 +165,20 @@ describe('plano e academias', () => {
     )
     await salvarTreino({ ...treino, itens }, db)
     expect((await db.trocas.toArray()).map((troca) => troca.itemId)).toEqual([outro.id])
+  })
+
+  it('volta ao plano quando o aparelho acabou de ser confirmado', async () => {
+    const antes = (await db.academias.get('praia')) as Academia
+    const item = (await db.treinos.get('ombros'))?.itens[0]
+    if (!item) throw new Error('O treino de exemplo mudou')
+    await escolherTroca(antes, item, 'elevacao-lateral', db)
+    await mudarAcademia(
+      'praia',
+      ({ equipamentos }) => ({ equipamentos: [...equipamentos, 'maquina-ombro'] }),
+      db,
+    )
+    await escolherTroca(antes, item, item.exercicioId, db)
+    expect(await db.trocas.count()).toBe(0)
   })
 
   it('nunca apaga a última academia', async () => {

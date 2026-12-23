@@ -2,10 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
 import { EditarSerie } from '../componentes/EditarSerie'
+import { EscolherExercicio } from '../componentes/EscolherExercicio'
 import { Confirmar } from '../componentes/Folha'
 import { banco } from '../dados/banco'
-import { apagarSessao } from '../dados/sessao'
-import { buscarExercicio } from '../dominio/catalogo'
+import { apagarSessao, corrigirExercicio } from '../dados/sessao'
+import { buscarExercicio, equipamentos } from '../dominio/catalogo'
 import { formatarData, formatarSerie } from '../dominio/formato'
 import type { ItemTreino, Serie, Sessao } from '../dominio/tipos'
 import { useDados } from '../ganchos'
@@ -70,7 +71,8 @@ export function Historico() {
 }
 
 export function HistoricoSessao({ id }: { id: string }) {
-  const { sessoes } = useDados()
+  const { sessoes, academias, academia, treinos } = useDados()
+  const [corrigindo, setCorrigindo] = useState<ItemTreino | null>(null)
   const [, navegar] = useLocation()
   const [editando, setEditando] = useState<{ serie: Serie; item: ItemTreino } | null>(null)
   const [apagando, setApagando] = useState(false)
@@ -79,6 +81,13 @@ export function HistoricoSessao({ id }: { id: string }) {
 
   if (!sessao) return <Redirect to="/historico" replace />
   if (!series) return null
+
+  const doPlano = ({ id: itemId }: ItemTreino) => {
+    const item = treinos
+      .find((treino) => treino.id === sessao.treinoId)
+      ?.itens.find((planejado) => planejado.id === itemId)
+    return item && buscarExercicio(item.exercicioId)
+  }
 
   return (
     <div className={`tela cor-${sessao.cor}`}>
@@ -98,7 +107,19 @@ export function HistoricoSessao({ id }: { id: string }) {
           const doItem = series.filter((serie) => serie.itemId === item.id)
           return (
             <li key={item.id}>
-              <h2>{exercicio.nome}</h2>
+              <header>
+                <h2>{exercicio.nome}</h2>
+                {doItem.length > 0 && (
+                  <button
+                    type="button"
+                    className="texto-botao"
+                    aria-label={`Corrigir ${exercicio.nome}`}
+                    onClick={() => setCorrigindo(item)}
+                  >
+                    Corrigir
+                  </button>
+                )}
+              </header>
               {doItem.length === 0 && <p>Não fez</p>}
               <div>
                 {doItem.map((serie) => (
@@ -125,6 +146,23 @@ export function HistoricoSessao({ id }: { id: string }) {
           exercicio={buscarExercicio(editando.item.exercicioId)}
           porLado={editando.item.porLado}
           aoFechar={() => setEditando(null)}
+        />
+      )}
+      {corrigindo && (
+        <EscolherExercicio
+          titulo="Qual você fez?"
+          // Se a academia foi apagada, não há aparelhos para confirmar.
+          academia={
+            academias.find((a) => a.id === sessao.academiaId) ?? { ...academia, equipamentos }
+          }
+          atual={buscarExercicio(corrigindo.exercicioId)}
+          original={doPlano(corrigindo)}
+          aceitar={({ medida }) => medida === buscarExercicio(corrigindo.exercicioId).medida}
+          aoEscolher={async (escolhido) => {
+            setCorrigindo(null)
+            await corrigirExercicio(id, corrigindo.id, escolhido.id)
+          }}
+          aoFechar={() => setCorrigindo(null)}
         />
       )}
       {apagando && (

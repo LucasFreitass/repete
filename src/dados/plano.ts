@@ -68,10 +68,14 @@ export async function escolherTroca(
   exercicioId: string,
   db = banco,
 ): Promise<void> {
-  const voltouAoPlano =
-    exercicioId === item.exercicioId && disponivel(buscarExercicio(exercicioId), academia)
-  if (voltouAoPlano) await db.trocas.delete([academia.id, item.id])
-  else await db.trocas.put({ academiaId: academia.id, itemId: item.id, exercicioId })
+  await db.transaction('rw', db.academias, db.trocas, async () => {
+    // Os aparelhos podem ter acabado de mudar, então vale o que está gravado.
+    const atual = (await db.academias.get(academia.id)) ?? academia
+    const voltouAoPlano =
+      exercicioId === item.exercicioId && disponivel(buscarExercicio(exercicioId), atual)
+    if (voltouAoPlano) await db.trocas.delete([academia.id, item.id])
+    else await db.trocas.put({ academiaId: academia.id, itemId: item.id, exercicioId })
+  })
 }
 
 export async function mudarAjustes(

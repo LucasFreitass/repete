@@ -129,6 +129,26 @@ export async function trocarNaSessao(
   })
 }
 
+/** Corrige qual exercício foi feito em um treino, sem perder as séries. */
+export async function corrigirExercicio(
+  sessaoId: string,
+  itemId: string,
+  exercicioId: string,
+  db = banco,
+): Promise<void> {
+  await db.transaction('rw', db.sessoes, db.series, async () => {
+    const sessao = await db.sessoes.get(sessaoId)
+    if (!sessao) return
+    const itens = sessao.itens.map((item) => (item.id === itemId ? { ...item, exercicioId } : item))
+    await db.sessoes.update(sessaoId, { itens })
+    await db.series
+      .where('sessaoId')
+      .equals(sessaoId)
+      .and((serie) => serie.itemId === itemId)
+      .modify({ exercicioId })
+  })
+}
+
 const FOLGA_NO_FIM = 10 * 60 * 1000
 
 /**

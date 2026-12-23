@@ -153,3 +153,67 @@ test('sugere subir a carga e respeita o que foi digitado', async ({ page }) => {
   await expect(page.getByLabel('kg', { exact: true })).toHaveValue('45')
   await expect(page.getByLabel('reps', { exact: true })).toHaveValue('10')
 })
+
+test('confirma um aparelho sem sair do treino', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, 'Academia principal').click()
+  await botao(page, 'Praia').click()
+  await botao(page, 'Começar treino').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Desenvolvimento com halteres')
+
+  await botao(page, 'Trocar').click()
+  await botao(page, /Do seu plano. Precisa de máquina de ombro/).click()
+  await expect(page.getByRole('heading', { name: 'Praia tem máquina de ombro?' })).toBeVisible()
+  await botao(page, /^Tem$/).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Desenvolvimento na máquina')
+
+  await botao(page, 'Sair').click()
+  await page.getByRole('link', { name: 'Ajustes' }).click()
+  await page.getByRole('link', { name: /trocas/i }).click()
+  await expect(page.getByText('Sugestão do app')).toHaveCount(1)
+})
+
+test('corrige no histórico o exercício que foi feito', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, 'Academia principal').click()
+  await botao(page, 'Praia').click()
+  await botao(page, 'Começar treino').click()
+  await preencherCarga(page, '40')
+  await concluir(page, 1)
+  await botao(page, '1 de 7').click()
+  await botao(page, 'Finalizar agora').click()
+  await page.getByRole('link', { name: 'Voltar ao início' }).click()
+  await page.getByRole('link', { name: 'Evolução' }).click()
+  await page.getByRole('link', { name: /Ombros/ }).click()
+
+  await botao(page, 'Corrigir Desenvolvimento com halteres').click()
+  await botao(page, /Do seu plano/).click()
+  await botao(page, /^Tem$/).click()
+  await expect(page.getByRole('heading', { name: 'Desenvolvimento na máquina' })).toBeVisible()
+  await expect(botao(page, /40 kg × 10/)).toBeVisible()
+})
+
+test('avisa na tela quando o descanso acaba', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, 'Começar treino').click()
+  await botao(page, 'Concluir série 1').click()
+  await expect(botao(page, /^Descanso/)).toBeVisible()
+  await expect(page.getByText('Descanso acabou')).toHaveCount(0)
+  await page.clock.runFor(90_000)
+
+  // Um toque fecha o aviso, sem concluir a série que está atrás dele.
+  await botao(page, 'Descanso acabou').click()
+  await expect(botao(page, 'Descanso acabou')).toHaveCount(0)
+  await expect(botao(page, 'Concluir série 2')).toBeVisible()
+
+  // Sem toque, ele some sozinho.
+  await botao(page, 'Concluir série 2').click()
+  await expect(botao(page, /^Descanso \d/)).toBeVisible()
+  await page.clock.runFor(90_000)
+  await expect(botao(page, 'Descanso acabou')).toBeVisible()
+  await expect(botao(page, 'Descanso acabou')).toHaveCount(0)
+  await expect(botao(page, 'Concluir série 3')).toBeVisible()
+})

@@ -733,6 +733,37 @@ section > .linha-treino,
   margin-bottom: -8px;
 }
 
+/* Fora do fluxo, para não abrir espaço no rodapé enquanto está vazio. */
+.acao > [role="status"] {
+  position: absolute;
+}
+
+/* Pisca três vezes, inteiro, para o texto não se misturar com o da tela. */
+.sinal {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  padding: var(--margem);
+  background: var(--dia);
+  color: var(--sobre-dia);
+  font: 800 72px / 0.9 var(--condensada);
+  text-align: center;
+  animation: piscar 0.8s 3 both;
+}
+
+@keyframes piscar {
+  0%,
+  64% {
+    opacity: 1;
+  }
+  65%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Resumo */
 
 .numeros {
@@ -761,10 +792,23 @@ section > .linha-treino,
   padding: 12px 0;
   border-top: 1px solid var(--linha);
 }
+.registro header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.registro li header button {
+  flex: none;
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  font-weight: 400;
+}
 .registro p {
   color: var(--suave);
 }
-.registro div {
+.registro li > div {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1107,6 +1151,9 @@ textarea.campo {
   .folha {
     animation: none;
   }
+  .sinal {
+    animation: piscar 2.4s 1 both;
+  }
 }
 
 /* Evolução */
@@ -1288,6 +1335,7 @@ textarea.campo {
 }
 .folha .botao.secundario {
   margin-top: 14px;
+  background: var(--linha);
 }
 .primeira-vez .acao .texto-botao {
   justify-self: center;

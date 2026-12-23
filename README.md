@@ -12,7 +12,7 @@ App de treino que funciona sem internet, já vem com a carga da última vez e ad
 
 <img src="docs/assets/app.png" alt="Quatro telas do app: treino do dia, registro da série, troca de exercício e resumo do treino">
 
-> **Em construção.** O app está no ar e já registra treinos sem internet. Falta validar no iPhone. Veja o [andamento](#andamento).
+> **Em construção.** O app está no ar e já acompanhou o primeiro treino completo em um iPhone. Veja o [andamento](#andamento).
 
 ## O problema
 
@@ -29,7 +29,7 @@ O Repete resolve esses três pontos, nessa ordem de prioridade.
 | Recurso | Como funciona | Fase |
 |---|---|---|
 | Registro com um toque | Carga e repetições já vêm do último treino. Se repetiu, é só concluir a série. | 1 |
-| Troca por academia | Cada academia tem seus aparelhos. O app mostra só o que precisa mudar e sugere um substituto. | 1 |
+| Troca por academia | Cada academia tem seus aparelhos. O app mostra só o que precisa mudar e sugere um substituto. Se achar um aparelho novo, avise sem sair do treino. | 1 |
 | Demonstração | Ilustração animada offline e vídeo dentro do app. | 1 |
 | Uso offline | Cada série é gravada no aparelho na hora. | 1 |
 | Evolução | Gráficos de frequência, cargas, peso e medidas, e comparação de fotos. | 2 |
@@ -98,7 +98,8 @@ O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o
 - [x] Pesquisa, visual e arquitetura
 - [x] **Fase 1:** registro, trocas, cronômetro, edição do plano e uso offline
 - [x] Publicação na Cloudflare
-- [ ] Validação em um iPhone
+- [x] Primeiro treino completo em um iPhone
+- [ ] Teste em modo avião no iPhone
 - [x] **Fase 2:** gráficos, peso, medidas, fotos e backup testado em um Postgres local
 - [ ] Ligar o backup no app publicado
 - [ ] **Fase 3:** ajuste do treino por texto

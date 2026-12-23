@@ -3,14 +3,23 @@ let contexto: AudioContext | null = null
 /** O iPhone só libera som depois de um toque, então prepare em um clique. */
 export function prepararSom(): void {
   try {
-    // Toca por cima da música, em vez de pausar o que a pessoa está ouvindo.
+    // Toca junto com a música, sem pausar. O custo é obedecer ao modo silencioso.
     const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }
-    if (audioSession) audioSession.type = 'transient'
-    contexto ??= new AudioContext()
-    if (contexto.state === 'suspended') void contexto.resume()
+    if (audioSession) audioSession.type = 'ambient'
+    if (!contexto) {
+      contexto = new AudioContext()
+      document.addEventListener('visibilitychange', retomar)
+    }
+    retomar()
   } catch {
     contexto = null
   }
+}
+
+/** O iPhone interrompe o som quando o app sai da frente, e não o devolve sozinho. */
+function retomar(): void {
+  if (document.visibilityState !== 'visible' || contexto?.state === 'running') return
+  contexto?.resume().catch(() => {})
 }
 
 export function avisarFimDoDescanso(): void {

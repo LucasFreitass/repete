@@ -8,6 +8,8 @@ Cada item traz o que foi escolhido, o motivo e o custo da escolha.
 
 **Custo:** com a tela bloqueada, o app não consegue tocar o alarme do descanso. A solução é manter a tela acesa durante o treino, o que funciona em apps instalados a partir do iOS 18.4.
 
+**Som do descanso:** o iPhone só deixa um app web tocar por cima da música se ele obedecer ao modo silencioso. A outra opção pausaria a música a cada descanso. Como muita gente treina no silencioso, o fim do descanso também pisca na tela inteira.
+
 ## 2. Dados primeiro no aparelho
 
 **Motivo:** academia costuma ter sinal ruim, e perder uma série registrada é a pior falha possível neste app. Cada série é gravada no IndexedDB na hora, e o envio acontece depois.
@@ -21,6 +23,8 @@ Cada item traz o que foi escolhido, o motivo e o custo da escolha.
 ## 3. O plano e o histórico são separados
 
 **Motivo:** o histórico guarda o que foi feito de fato. Editar ou trocar um exercício do plano não altera treinos antigos.
+
+Se o exercício feito foi outro, dá para corrigir no próprio histórico. As séries acompanham a correção, para a carga de uma máquina não virar sugestão nos halteres.
 
 ## 4. A troca de academia é uma camada sobre o plano
 

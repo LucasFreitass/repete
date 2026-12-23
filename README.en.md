@@ -12,7 +12,7 @@ A workout app that works offline, starts from the weights you lifted last time, 
 
 <img src="docs/assets/app.png" alt="Four app screens: today's workout, logging a set, swapping an exercise and the workout summary">
 
-> **Work in progress.** The app is live and already logs workouts offline. Testing on an iPhone comes next. See the [roadmap](#roadmap).
+> **Work in progress.** The app is live and has been through its first full workout on an iPhone. See the [roadmap](#roadmap).
 
 The name comes from "rep" and the Portuguese verb *repetir*, "to repeat".
 
@@ -100,7 +100,8 @@ The app works without a backup. To turn yours on, create a Supabase project, run
 - [x] Research, design and architecture
 - [x] **Phase 1:** logging, swaps, rest timer, plan editing and offline use
 - [x] Published on Cloudflare
-- [ ] Validation on an iPhone
+- [x] First full workout on an iPhone
+- [ ] Airplane mode test on an iPhone
 - [x] **Phase 2:** charts, body weight, measurements, photos, and backup tested on a local Postgres
 - [ ] Turn on the backup in the published app
 - [ ] **Phase 3:** change the workout by text

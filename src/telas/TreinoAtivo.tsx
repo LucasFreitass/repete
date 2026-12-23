@@ -21,7 +21,13 @@ import {
   ultimasSeries,
 } from '../dados/sessao'
 import { buscarExercicio } from '../dominio/catalogo'
-import { formatarAlvo, formatarNumero, formatarRelogio, formatarSerie } from '../dominio/formato'
+import {
+  formatarAlvo,
+  formatarNumero,
+  formatarRelogio,
+  formatarSerie,
+  formatarSeries,
+} from '../dominio/formato'
 import { preencher, proximoItem, sugerirCarga } from '../dominio/progressao'
 import type { Exercicio, ItemTreino, Serie, Sessao } from '../dominio/tipos'
 import { disponivel } from '../dominio/trocas'
@@ -60,12 +66,16 @@ function Acao({ rotulo, sessao, aoAgir }: PropsAcao) {
   const { id, descansoAte } = sessao
   const agora = useAgora(descansoAte !== null)
   const ultimoToque = useRef(0)
+  const [sinal, setSinal] = useState(false)
   const falta = descansoAte === null ? 0 : descansoAte - agora
 
   useEffect(() => {
     if (descansoAte === null || falta > 0) return
     // Se o app ficou em segundo plano, o aviso já passou da hora.
-    if (falta > -2000) avisarFimDoDescanso()
+    if (falta > -2000) {
+      avisarFimDoDescanso()
+      setSinal(true)
+    }
     void encerrarDescanso(id)
   }, [descansoAte, falta, id])
 
@@ -78,16 +88,31 @@ function Acao({ rotulo, sessao, aoAgir }: PropsAcao) {
   }
 
   return (
-    <button type="button" className={falta > 0 ? 'botao descanso' : 'botao dia'} onClick={tocar}>
-      {falta > 0 ? (
-        <>
-          Descanso {formatarRelogio(Math.ceil(falta / 1000))}
-          <small>Toque para pular</small>
-        </>
-      ) : (
-        rotulo
-      )}
-    </button>
+    <>
+      <button type="button" className={falta > 0 ? 'botao descanso' : 'botao dia'} onClick={tocar}>
+        {falta > 0 ? (
+          <>
+            Descanso {formatarRelogio(Math.ceil(falta / 1000))}
+            <small>Toque para pular</small>
+          </>
+        ) : (
+          rotulo
+        )}
+      </button>
+      {/* No silencioso o som não sai, então a tela também avisa. */}
+      <div role="status">
+        {sinal && (
+          <button
+            type="button"
+            className="sinal"
+            onClick={() => setSinal(false)}
+            onAnimationEnd={() => setSinal(false)}
+          >
+            Descanso acabou
+          </button>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -146,9 +171,7 @@ function Registro({ sessao, item, exercicio, series, aoEditar, acaoFinal }: Prop
     return (
       <>
         <p className="completo">
-          {exercicio.medida === 'livre'
-            ? 'Feito.'
-            : `Feito: ${series.map((serie) => formatarSerie(serie, exercicio)).join(', ')}`}
+          {exercicio.medida === 'livre' ? 'Feito.' : `Feito: ${formatarSeries(series, exercicio)}`}
         </p>
         {discos}
         <div className="acao">
