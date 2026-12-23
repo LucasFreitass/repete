@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useEffect, useReducer, useState } from 'react'
-import { banco } from './dados/banco'
+import { banco, type Ligacao } from './dados/banco'
 import { dataLocal } from './dominio/semana'
-import type { Academia, Ajustes, Sessao, Treino, Troca } from './dominio/tipos'
+import type { Academia, Ajustes, RegistroCorporal, Sessao, Treino, Troca } from './dominio/tipos'
 
 export interface Dados {
   academias: Academia[]
@@ -12,6 +12,8 @@ export interface Dados {
   sessoes: Sessao[]
   aberta: Sessao | undefined
   ajustes: Ajustes
+  corpo: RegistroCorporal[]
+  ligacao: Ligacao | undefined
 }
 
 export const ContextoDados = createContext<Dados | null>(null)
@@ -25,18 +27,20 @@ export function useDados(): Dados {
 /** Indefinido enquanto carrega e nulo quando o app ainda não foi configurado. */
 export function useCarregarDados(): Dados | null | undefined {
   return useLiveQuery(async () => {
-    const [academias, treinos, trocas, sessoes, ajustes] = await Promise.all([
+    const [academias, treinos, trocas, sessoes, ajustes, corpo, ligacao] = await Promise.all([
       banco.academias.toArray(),
       banco.treinos.orderBy('ordem').toArray(),
       banco.trocas.toArray(),
       banco.sessoes.orderBy('data').reverse().toArray(),
       banco.ajustes.get('ajustes'),
+      banco.corpo.toArray(),
+      banco.ligacao.get('ligacao'),
     ])
     academias.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
     const academia = academias.find((a) => a.id === ajustes?.academiaAtual) ?? academias[0]
     if (!ajustes || !academia) return null
     const aberta = sessoes.find((sessao) => sessao.aberta === 1)
-    return { academias, academia, treinos, trocas, sessoes, aberta, ajustes }
+    return { academias, academia, treinos, trocas, sessoes, aberta, ajustes, corpo, ligacao }
   })
 }
 

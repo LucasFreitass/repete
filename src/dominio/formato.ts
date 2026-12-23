@@ -20,16 +20,31 @@ export function formatarSerie(serie: Pick<Serie, 'carga' | 'reps'>, exercicio: E
   return `${formatarNumero(serie.carga)} kg × ${serie.reps}`
 }
 
+/** Junta as séries de mesma carga: "12 kg × 10, 10, 12". */
+export function formatarSeries(series: Pick<Serie, 'carga' | 'reps'>[], exercicio: Exercicio) {
+  return series
+    .map((serie, indice) => {
+      const repete = exercicio.medida === 'carga' && serie.carga === series[indice - 1]?.carga
+      return repete && serie.carga > 0 ? `${serie.reps}` : formatarSerie(serie, exercicio)
+    })
+    .join(', ')
+}
+
 export function formatarRelogio(segundos: number): string {
   const total = Math.max(0, Math.round(segundos))
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
-export function formatarData(data: string): string {
+/** Como "ter, 22 de dez". O ano só aparece quando não é o atual. */
+export function formatarData(data: string, comDiaDaSemana = true): string {
   const [ano, mes, dia] = data.split('-').map(Number)
-  return new Date(ano ?? 0, (mes ?? 1) - 1, dia ?? 1).toLocaleDateString('pt-BR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
+  const deOutroAno = ano !== new Date().getFullYear()
+  return new Date(ano ?? 0, (mes ?? 1) - 1, dia ?? 1)
+    .toLocaleDateString('pt-BR', {
+      weekday: comDiaDaSemana && !deOutroAno ? 'short' : undefined,
+      day: 'numeric',
+      month: 'short',
+      year: deOutroAno ? 'numeric' : undefined,
+    })
+    .replaceAll('.', '')
 }

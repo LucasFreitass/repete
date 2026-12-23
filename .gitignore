@@ -1,13 +1,15 @@
 # Dependências e build
 node_modules/
 dist/
+dist-teste/
 coverage/
 *.tsbuildinfo
 
 # Segredos
 .env
 .env.*
-!.env.example
+!.env.production
+!.env.teste
 
 # Imagens com licença própria, baixadas na montagem
 public/exercicios/

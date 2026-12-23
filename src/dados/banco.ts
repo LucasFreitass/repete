@@ -1,6 +1,30 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
-import type { Academia, Ajustes, Serie, Sessao, Treino, Troca } from '../dominio/tipos'
+import type {
+  Academia,
+  Ajustes,
+  Foto,
+  RegistroCorporal,
+  Serie,
+  Sessao,
+  Treino,
+  Troca,
+} from '../dominio/tipos'
 import { academiasDeExemplo, ajustesDeExemplo, treinosDeExemplo } from './exemplo'
+
+/** O que a nuvem já recebeu, para enviar só as diferenças. */
+export interface Enviado {
+  chave: string
+  resumo: string
+}
+
+/** Ligação deste aparelho com o backup. Existe só enquanto ele está ligado. */
+export interface Ligacao {
+  id: 'ligacao'
+  aparelho: string
+  ultimoEnvio: number | null
+  /** Outro aparelho assumiu o backup, então este parou de enviar. */
+  pausada: boolean
+}
 
 export class Banco extends Dexie {
   academias!: EntityTable<Academia, 'id'>
@@ -9,6 +33,10 @@ export class Banco extends Dexie {
   sessoes!: EntityTable<Sessao, 'id'>
   series!: EntityTable<Serie, 'id'>
   ajustes!: EntityTable<Ajustes, 'id'>
+  corpo!: EntityTable<RegistroCorporal, 'id'>
+  fotos!: EntityTable<Foto, 'id'>
+  enviados!: EntityTable<Enviado, 'chave'>
+  ligacao!: EntityTable<Ligacao, 'id'>
 
   constructor(nome = 'repete') {
     super(nome)
@@ -19,6 +47,12 @@ export class Banco extends Dexie {
       sessoes: 'id, data, aberta, treinoId',
       series: 'id, sessaoId, exercicioId',
       ajustes: 'id',
+    })
+    this.version(2).stores({
+      corpo: 'id',
+      fotos: 'id, data',
+      enviados: 'chave',
+      ligacao: 'id',
     })
   }
 }

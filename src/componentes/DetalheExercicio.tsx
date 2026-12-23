@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { banco } from '../dados/banco'
-import { formatarData, formatarSerie } from '../dominio/formato'
+import { formatarData, formatarSeries } from '../dominio/formato'
 import type { Exercicio, Serie } from '../dominio/tipos'
 import { useDados } from '../ganchos'
 import { Demonstracao } from './Demonstracao'
@@ -77,7 +77,7 @@ export function DetalheExercicio({ exercicio, aoFechar, aoTrocar }: Props) {
                   {formatarData(sessao.data)}
                   <small>{sessao.academiaNome}</small>
                 </span>
-                <b>{series.map((serie) => formatarSerie(serie, exercicio)).join(', ')}</b>
+                <b>{formatarSeries(series, exercicio)}</b>
               </li>
             ))}
           </ul>

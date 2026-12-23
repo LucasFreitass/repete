@@ -125,6 +125,25 @@ export interface Serie {
   feitaEm: number
 }
 
+export type MedidaCorporal = 'peso' | 'cintura' | 'quadril' | 'peito' | 'braco' | 'coxa'
+
+/** Peso e medidas de um dia. Só guarda o que foi informado. */
+export interface RegistroCorporal {
+  /** Data local, no formato AAAA-MM-DD. */
+  id: string
+  valores: Partial<Record<MedidaCorporal, number>>
+}
+
+export type Pose = 'frente' | 'lado' | 'costas'
+
+/** Fica só no aparelho: não entra no arquivo nem no backup. */
+export interface Foto {
+  id: string
+  data: string
+  pose: Pose
+  imagem: ArrayBuffer
+}
+
 export interface Orientacao {
   titulo: string
   texto: string

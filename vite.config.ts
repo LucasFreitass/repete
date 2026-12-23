@@ -1,11 +1,33 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
+import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
+/** Libera na política de segurança só o endereço do backup, quando existe. */
+function lerCabecalhos(modo: string): string {
+  const { VITE_SUPABASE_URL = '' } = loadEnv(modo, process.cwd())
+  return readFileSync('public/_headers', 'utf8').replace(
+    / ?\{nuvem\}/,
+    ` ${VITE_SUPABASE_URL}`.trimEnd(),
+  )
+}
+
+function gravarCabecalhos(modo: string): Plugin {
+  let pasta = ''
+  return {
+    name: 'cabecalhos',
+    apply: 'build',
+    configResolved: ({ build }) => {
+      pasta = build.outDir
+    },
+    writeBundle: () => writeFileSync(`${pasta}/_headers`, lerCabecalhos(modo)),
+  }
+}
+
 /** Usa na prévia os mesmos cabeçalhos da publicação, para os testes valerem. */
-function cabecalhos(): Record<string, string> {
-  const [geral = ''] = readFileSync('public/_headers', 'utf8').split('\n\n')
+function cabecalhosDaPrevia(modo: string): Record<string, string> {
+  const [geral = ''] = lerCabecalhos(modo).split('\n\n')
   const linhas = geral.split('\n').slice(1)
   return Object.fromEntries(
     linhas.map((linha) => {
@@ -15,12 +37,13 @@ function cabecalhos(): Record<string, string> {
   )
 }
 
-export default defineConfig({
-  preview: { headers: cabecalhos() },
+export default defineConfig(({ mode }) => ({
+  preview: { headers: cabecalhosDaPrevia(mode) },
   // Fontes embutidas no CSS seriam bloqueadas pela política de segurança.
   build: { assetsInlineLimit: 0 },
   plugins: [
     react(),
+    gravarCabecalhos(mode),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icone.svg', 'icone-180.png'],
@@ -48,4 +71,4 @@ export default defineConfig({
     }),
   ],
   test: { include: ['tests/**/*.test.ts'] },
-})
+}))

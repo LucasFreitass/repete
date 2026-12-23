@@ -5,6 +5,7 @@ import { Folha } from '../componentes/Folha'
 import { ListaExercicios } from '../componentes/ListaExercicios'
 import { mudarAjustes } from '../dados/plano'
 import { finalizarSessao, iniciarSessao } from '../dados/sessao'
+import { horaDeMedir } from '../dominio/evolucao'
 import { formatarData } from '../dominio/formato'
 import {
   dataLocal,
@@ -60,7 +61,7 @@ function legenda(treino: Treino, tipo: string): string {
 }
 
 export function Hoje() {
-  const { academia, treinos, trocas, sessoes, aberta, ajustes } = useDados()
+  const { academia, treinos, trocas, sessoes, aberta, ajustes, corpo, ligacao } = useDados()
   const [, navegar] = useLocation()
   const [escolhendo, setEscolhendo] = useState(false)
   const hoje = useHoje()
@@ -77,7 +78,11 @@ export function Hoje() {
   const concluidas = sessoes.filter((s) => s.fim !== null)
   const semBackup =
     concluidas.length > 0 &&
-    Date.now() - (ajustes.ultimaExportacao ?? concluidas.at(-1)?.inicio ?? Date.now()) >
+    Date.now() -
+      Math.max(
+        ligacao?.ultimoEnvio ?? 0,
+        ajustes.ultimaExportacao ?? concluidas.at(-1)?.inicio ?? Date.now(),
+      ) >
       DIAS_SEM_BACKUP * DIA
 
   async function comecar(escolhido: Treino) {
@@ -161,10 +166,16 @@ export function Hoje() {
         </section>
       ))}
 
+      {horaDeMedir(corpo, hoje) && (
+        <p className="legenda">
+          Já faz quatro semanas desde as últimas medidas. <Link href="/evolucao">Medir</Link>
+        </p>
+      )}
+
       {semBackup && (
         <p className="legenda">
           Faz tempo que você não guarda uma cópia dos seus dados.{' '}
-          <Link href="/ajustes">Exportar</Link>
+          <Link href="/ajustes">Ver nos ajustes</Link>
         </p>
       )}
 

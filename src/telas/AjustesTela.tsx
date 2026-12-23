@@ -1,14 +1,16 @@
 import { Link, useLocation } from 'wouter'
+import { SituacaoDoBackup } from '../componentes/Backup'
 import { Chave } from '../componentes/Chave'
 import { Importar } from '../componentes/Importar'
 import { exportarArquivo } from '../dados/arquivo'
+import { temNuvem } from '../dados/nuvem'
 import { criarAcademia, mudarAjustes } from '../dados/plano'
 import { formatarData } from '../dominio/formato'
 import { dataLocal } from '../dominio/semana'
 import { useDados } from '../ganchos'
 
 export function AjustesTela() {
-  const { academias, academia, ajustes } = useDados()
+  const { academias, academia, ajustes, sessoes, ligacao } = useDados()
   const [, navegar] = useLocation()
   const { ultimaExportacao, orientacoes, cuidarLombar } = ajustes
 
@@ -63,9 +65,19 @@ export function AjustesTela() {
         </>
       )}
 
-      <h2 className="secao">Seus dados</h2>
+      {temNuvem && (
+        <>
+          <h2 className="secao">Backup</h2>
+          <SituacaoDoBackup
+            ligacao={ligacao}
+            treinos={sessoes.filter((sessao) => sessao.fim !== null).length}
+          />
+        </>
+      )}
+
+      <h2 className="secao">{temNuvem ? 'Cópia em arquivo' : 'Seus dados'}</h2>
       <p className="suave">
-        Tudo fica só neste aparelho.{' '}
+        {ligacao ? 'As fotos de progresso não entram na cópia.' : 'Tudo fica só neste aparelho.'}{' '}
         {ultimaExportacao
           ? `Última cópia: ${formatarData(dataLocal(new Date(ultimaExportacao)))}.`
           : 'Exporte uma cópia de vez em quando para não perder o histórico.'}

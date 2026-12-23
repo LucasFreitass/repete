@@ -22,7 +22,7 @@ export function Importar({ className, children }: { className: string; children:
     try {
       const backup = lerBackup(await arquivo.text())
       const atuais = await banco.sessoes.count()
-      if (atuais > 0) setEspera({ backup, atuais })
+      if (atuais > 0 || (await banco.corpo.count()) > 0) setEspera({ backup, atuais })
       else await aplicar(backup)
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Não foi possível ler o arquivo.')
@@ -54,7 +54,7 @@ export function Importar({ className, children }: { className: string; children:
       {espera && (
         <Confirmar
           titulo="Substituir seus dados?"
-          texto={`Este aparelho tem ${plural(espera.atuais, 'treino registrado', 'treinos registrados')}. O arquivo tem ${espera.backup.sessoes.length}. O que está no aparelho será trocado pelo que está no arquivo, sem volta.`}
+          texto={`Este aparelho tem ${plural(espera.atuais, 'treino registrado', 'treinos registrados')}. O arquivo tem ${espera.backup.sessoes.length}. O que está no aparelho será trocado pelo que está no arquivo, inclusive peso e medidas, sem volta. As fotos ficam.`}
           acao="Substituir tudo"
           aoConfirmar={() => void aplicar(espera.backup)}
           aoFechar={() => setEspera(null)}

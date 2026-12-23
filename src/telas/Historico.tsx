@@ -21,6 +21,21 @@ function mes(data: string): string {
   })
 }
 
+export function LinhaSessao({ sessao }: { sessao: Sessao }) {
+  return (
+    <Link href={`/historico/${sessao.id}`} className={`linha-treino cor-${sessao.cor}`}>
+      <span className="disco feito" aria-hidden="true" />
+      <span>
+        {sessao.nome}
+        <small>
+          {formatarData(sessao.data)}, {sessao.academiaNome}
+        </small>
+      </span>
+      <b>{minutos(sessao)} min</b>
+    </Link>
+  )
+}
+
 export function Historico() {
   const { sessoes } = useDados()
   const feitas = sessoes.filter((sessao) => sessao.fim !== null)
@@ -28,6 +43,11 @@ export function Historico() {
 
   return (
     <div className="tela">
+      <header className="topo">
+        <Link href="/evolucao" className="texto-botao">
+          Voltar
+        </Link>
+      </header>
       <h1 className="titulo">Histórico</h1>
       {feitas.length === 0 && (
         <p className="suave">Os treinos que você concluir aparecem aqui, com todas as cargas.</p>
@@ -41,20 +61,7 @@ export function Historico() {
             </small>
           </h2>
           {doMes.map((sessao) => (
-            <Link
-              key={sessao.id}
-              href={`/historico/${sessao.id}`}
-              className={`linha-treino cor-${sessao.cor}`}
-            >
-              <span className="disco feito" aria-hidden="true" />
-              <span>
-                {sessao.nome}
-                <small>
-                  {formatarData(sessao.data)}, {sessao.academiaNome}
-                </small>
-              </span>
-              <b>{minutos(sessao)} min</b>
-            </Link>
+            <LinhaSessao key={sessao.id} sessao={sessao} />
           ))}
         </section>
       ))}

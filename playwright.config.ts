@@ -19,9 +19,12 @@ export default defineConfig({
     // O motor do Safari roda só na nuvem, para não exigir outro navegador aqui.
     ...(naNuvem ? [{ name: 'safari', use: { ...devices['iPhone 15'] } }] : []),
   ],
-  webServer: {
-    command: 'npx vite preview --port 4180 --strictPort',
-    port: 4180,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'npx vite preview --mode teste --outDir dist-teste --port 4180 --strictPort',
+      port: 4180,
+      reuseExistingServer: false,
+    },
+    { command: 'node e2e/supabase-local.ts', port: 4181, reuseExistingServer: false },
+  ],
 })

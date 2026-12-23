@@ -1,9 +1,18 @@
 import { existeExercicio } from '../dominio/catalogo'
-import type { Academia, Ajustes, Serie, Sessao, Treino, Troca } from '../dominio/tipos'
+import type {
+  Academia,
+  Ajustes,
+  RegistroCorporal,
+  Serie,
+  Sessao,
+  Treino,
+  Troca,
+} from '../dominio/tipos'
 import { banco } from './banco'
 
 const FORMATO = 'repete'
-const VERSAO = 1
+/** A versão 2 acrescentou peso e medidas. */
+const VERSAO = 2
 
 export interface Backup {
   formato: typeof FORMATO
@@ -14,16 +23,18 @@ export interface Backup {
   trocas: Troca[]
   sessoes: Sessao[]
   series: Serie[]
+  corpo: RegistroCorporal[]
   ajustes: Ajustes
 }
 
 export async function gerarBackup(db = banco): Promise<Backup> {
-  const [academias, treinos, trocas, sessoes, series, ajustes] = await Promise.all([
+  const [academias, treinos, trocas, sessoes, series, corpo, ajustes] = await Promise.all([
     db.academias.toArray(),
     db.treinos.toArray(),
     db.trocas.toArray(),
     db.sessoes.toArray(),
     db.series.toArray(),
+    db.corpo.toArray(),
     db.ajustes.get('ajustes'),
   ])
   if (!ajustes) throw new Error('Ainda não há dados para exportar.')
@@ -36,6 +47,7 @@ export async function gerarBackup(db = banco): Promise<Backup> {
     trocas,
     sessoes,
     series,
+    corpo,
     ajustes,
   }
 }
@@ -73,7 +85,7 @@ export function lerBackup(conteudo: string): Backup {
   if (!numero(dados.versao) || dados.versao > VERSAO) {
     throw new Error('Este backup é de uma versão mais nova do app. Atualize e tente de novo.')
   }
-  const { ajustes, academias } = dados
+  const { ajustes, academias, corpo = [] } = dados
   const valido =
     listaDe(
       academias,
@@ -100,17 +112,21 @@ export function lerBackup(conteudo: string): Backup {
         numero(s.ordem) &&
         numero(s.feitaEm),
     ) &&
+    listaDe(
+      corpo,
+      (c) => texto(c.id) && objeto(c.valores) && Object.values(c.valores).every(numero),
+    ) &&
     objeto(ajustes) &&
     ajustes.id === 'ajustes' &&
     Array.isArray(ajustes.orientacoes) &&
     (academias as Academia[]).some((academia) => academia.id === ajustes.academiaAtual)
   if (!valido) throw new Error('O backup está incompleto ou danificado. Nada foi alterado.')
-  return dados as unknown as Backup
+  return { ...dados, versao: VERSAO, corpo } as unknown as Backup
 }
 
-/** Substitui tudo de uma vez. Se algo falhar, os dados atuais permanecem. */
+/** Substitui tudo, menos as fotos. Se algo falhar, os dados atuais permanecem. */
 export async function restaurarBackup(backup: Backup, db = banco): Promise<void> {
-  const tabelas = [db.academias, db.treinos, db.trocas, db.sessoes, db.series, db.ajustes]
+  const tabelas = [db.academias, db.treinos, db.trocas, db.sessoes, db.series, db.corpo, db.ajustes]
   await db.transaction('rw', tabelas, async () => {
     await Promise.all(tabelas.map((tabela) => tabela.clear()))
     await db.academias.bulkAdd(backup.academias)
@@ -118,6 +134,7 @@ export async function restaurarBackup(backup: Backup, db = banco): Promise<void>
     await db.trocas.bulkAdd(backup.trocas)
     await db.sessoes.bulkAdd(backup.sessoes)
     await db.series.bulkAdd(backup.series)
+    await db.corpo.bulkAdd(backup.corpo)
     await db.ajustes.add(backup.ajustes)
   })
 }

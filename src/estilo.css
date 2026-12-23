@@ -1108,3 +1108,187 @@ textarea.campo {
     animation: none;
   }
 }
+
+/* Evolução */
+
+.titulo.menor {
+  font-size: 44px;
+  line-height: 0.95;
+}
+.lista.junta {
+  margin-top: 4px;
+}
+.lista b small {
+  font-weight: 400;
+}
+
+.leitura {
+  display: grid;
+  margin-top: 18px;
+}
+.leitura b {
+  font: 800 34px / 1.05 var(--condensada);
+}
+.leitura span {
+  /* Reserva duas linhas, para o gráfico não pular enquanto o dedo passa. */
+  min-height: 2.8em;
+  color: var(--suave);
+}
+
+.grafico {
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.grafico svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.grafico text {
+  fill: var(--suave);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.grafico .grade {
+  stroke: var(--linha);
+}
+.grafico .mira {
+  stroke: var(--contorno);
+}
+.grafico .area {
+  fill: var(--texto);
+  opacity: 0.1;
+}
+.grafico .traco {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.grafico .ponto {
+  fill: var(--texto);
+  stroke: var(--fundo);
+  stroke-width: 2;
+}
+.grafico .semana {
+  fill: #8b9097;
+}
+.grafico .semana.escolhida {
+  fill: var(--texto);
+}
+
+.historico-curto li:has(> button) {
+  padding: 0;
+}
+.historico-curto button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.abas-internas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+.abas-internas legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--suave);
+}
+.abas-internas label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--superficie);
+  font-weight: 600;
+  cursor: pointer;
+}
+.abas-internas label:has(input:checked) {
+  background: var(--texto);
+  color: var(--fundo);
+}
+.abas-internas label:has(input:focus-visible) {
+  outline: 3px solid var(--texto);
+  outline-offset: 2px;
+}
+.abas-internas input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.medidas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 10px;
+}
+.campo[aria-invalid="true"] {
+  border-color: var(--perigo);
+}
+
+.comparar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.comparar img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--superficie);
+  object-fit: cover;
+}
+.comparar .campo {
+  padding: 10px;
+}
+
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.fotos button {
+  width: 100%;
+  text-align: center;
+}
+.fotos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: var(--superficie);
+  object-fit: cover;
+}
+.foto-aberta img {
+  display: block;
+  width: 100%;
+  max-height: 60dvh;
+  border-radius: 14px;
+  object-fit: contain;
+}
+.folha .botao.secundario {
+  margin-top: 14px;
+}
+.primeira-vez .acao .texto-botao {
+  justify-self: center;
+}
