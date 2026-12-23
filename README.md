@@ -91,7 +91,7 @@ Um dos testes registra um treino sem internet, fecha o app, abre de novo e confe
 
 ### Backup próprio
 
-O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o SQL de `supabase/migrations` e informe na montagem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (a chave pública, `sb_publishable_...`).
+O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o SQL de `supabase/migrations` e troque em `.env.production` o endereço e a chave pública (`sb_publishable_...`) pelos seus. Desligue também o cadastro aberto ("Allow new users to sign up") e crie a sua conta pelo painel.
 
 ## Andamento
 
@@ -101,7 +101,8 @@ O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o
 - [x] Primeiro treino completo em um iPhone
 - [ ] Teste em modo avião no iPhone
 - [x] **Fase 2:** gráficos, peso, medidas, fotos e backup testado em um Postgres local
-- [ ] Ligar o backup no app publicado
+- [x] Backup ligado no app publicado
+- [ ] Teste de restauração em um iPhone
 - [ ] **Fase 3:** ajuste do treino por texto
 - [ ] Modo demonstração, para testar sem criar conta
 

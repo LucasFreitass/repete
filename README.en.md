@@ -93,7 +93,7 @@ One of the tests logs a workout offline, closes the app, opens it again and chec
 
 ### Your own backup
 
-The app works without a backup. To turn yours on, create a Supabase project, run the SQL in `supabase/migrations` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, `sb_publishable_...`) at build time.
+The app works without a backup. To turn yours on, create a Supabase project, run the SQL in `supabase/migrations` and replace the URL and public key (`sb_publishable_...`) in `.env.production` with yours. Also turn off open sign-ups ("Allow new users to sign up") and create your account from the dashboard.
 
 ## Roadmap
 
@@ -103,7 +103,8 @@ The app works without a backup. To turn yours on, create a Supabase project, run
 - [x] First full workout on an iPhone
 - [ ] Airplane mode test on an iPhone
 - [x] **Phase 2:** charts, body weight, measurements, photos, and backup tested on a local Postgres
-- [ ] Turn on the backup in the published app
+- [x] Backup turned on in the published app
+- [ ] Restore test on an iPhone
 - [ ] **Phase 3:** change the workout by text
 - [ ] Demo mode, to try it without an account
 
