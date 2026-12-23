@@ -58,23 +58,24 @@ flowchart LR
   Fn -- validated proposal --> UI
 ```
 
-The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. AI arrives in phase 3.
+The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. AI is only used when someone asks for a change, and the whole app works without it.
 
 | Folder | Contents |
 |---|---|
 | `src/dominio` | Pure rules: catalog, swaps, load progression, week and progress |
 | `src/dados` | Local database, workout session, file and cloud backup |
 | `src/telas` and `src/componentes` | React interface |
+| `servidor` | Function that talks to the AI and tracks monthly spending |
 | `supabase/migrations` | Backup tables, permissions and functions |
 | `tests` and `e2e` | Tests for the rules, the databases and the whole app |
 
-**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright and Cloudflare Workers. **Planned:** the Claude API.
+**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright, Cloudflare Workers (with Durable Objects) and the Claude API.
 
 The reasoning behind each choice is in [Technical decisions](docs/decisoes.md) (in Portuguese).
 
 ## Running it
 
-Requires Node 22 or newer.
+Requires Node 24 or newer.
 
 ```bash
 npm install
@@ -95,6 +96,14 @@ One of the tests logs a workout offline, closes the app, opens it again and chec
 
 The app works without a backup. To turn yours on, create a Supabase project, run the SQL in `supabase/migrations` and replace the URL and public key (`sb_publishable_...`) in `.env.production` with yours. Also turn off open sign-ups ("Allow new users to sign up") and create your account from the dashboard.
 
+### Your own AI
+
+The app also works without AI. It uses the backup account to decide who can ask, so set up the backup first. Then:
+
+1. In `wrangler.jsonc`, replace `SUPABASE_URL` and `SUPABASE_KEY` with yours and set the monthly spending limit in `LIMITE_MENSAL_USD`.
+2. Publish with `npm run build` and `npx wrangler deploy`.
+3. On Cloudflare, add your Claude API key as a secret named `ANTHROPIC_API_KEY`.
+
 ## Roadmap
 
 - [x] Research, design and architecture
@@ -106,7 +115,9 @@ The app works without a backup. To turn yours on, create a Supabase project, run
 - [x] Backup turned on in the published app
 - [ ] Restore test on an iPhone
 - [x] Demo mode, to try it without an account
-- [ ] **Phase 3:** change the workout by text
+- [x] **Phase 3:** change the workout by text, tested with a simulated AI
+- [ ] Real AI turned on in the published app
+- [ ] Sample text request in the demo
 
 ## Privacy
 

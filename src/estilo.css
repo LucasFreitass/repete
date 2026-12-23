@@ -891,6 +891,43 @@ textarea.campo {
   resize: vertical;
 }
 
+/* Pedido de ajuste */
+
+.exemplos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.exemplos button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--contorno);
+  border-radius: 22px;
+  font-size: 15px;
+}
+
+.botao.claro + .botao.secundario {
+  margin-top: 10px;
+}
+
+.proposta small::first-letter {
+  text-transform: uppercase;
+}
+.proposta .igual {
+  color: var(--suave);
+}
+.proposta .entra small {
+  color: #7fd6a2;
+}
+.proposta .sai small {
+  color: var(--perigo);
+}
+.proposta .sai b {
+  color: var(--suave);
+  text-decoration: line-through;
+}
+
 .grupo .chave + .chave {
   border-top: 1px solid var(--linha);
 }

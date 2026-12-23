@@ -1,10 +1,12 @@
 /**
  * Responde como o Supabase nas poucas chamadas que o app faz, com um Postgres
- * de verdade por trás. Assim, os testes usam o mesmo SQL da publicação.
+ * de verdade por trás. Assim, os testes usam o mesmo SQL da publicação. Também
+ * faz o papel da IA, com respostas prontas.
  */
 import { createHash } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import { como, criarPessoa, criarPostgres } from '../tests/postgres.ts'
+import { responderComoIA } from './ia-simulada.ts'
 
 const PORTA = 4181
 const SENHA = 'senha-de-teste'
@@ -86,6 +88,11 @@ createServer(async (pedido, resposta) => {
       return responder(200, sessao(await idDe(corpo.email), corpo.email))
     }
     if (pathname === '/auth/v1/logout') return responder(204)
+    if (pathname === '/auth/v1/user') {
+      const id = pessoaDe(pedido)
+      return id && pessoas.has(id) ? responder(200, { id }) : responder(401, {})
+    }
+    if (pathname === '/ia/v1/messages') return responderComoIA(corpo, resposta)
 
     const funcao = pathname.replace('/rest/v1/rpc/', '')
     const parametros = PARAMETROS[funcao]

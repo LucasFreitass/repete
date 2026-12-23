@@ -26,3 +26,6 @@ public/exercicios/
 # Resultados dos testes
 test-results/
 playwright-report/
+
+# Chave da IA para testes neste computador
+.dev.vars*

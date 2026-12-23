@@ -38,11 +38,18 @@ Para os números continuarem comparáveis, a tela da série diz como anotar quan
 
 ## 5. A IA propõe, a pessoa confirma
 
-**Motivo:** a resposta segue um formato validado e só pode usar exercícios do catálogo, que têm demonstração e instruções. Nada muda sem confirmação.
+**Motivo:** a resposta segue um formato validado e só pode usar exercícios do catálogo, que têm demonstração e instruções. A tela mostra o que entra, sai e muda, e nada é gravado sem confirmação.
 
-- A chave fica no servidor, nunca no aparelho.
-- O servidor registra o gasto e bloqueia ao atingir um teto mensal.
+- A proposta pode valer só hoje ou ir para o plano. No plano, uma troca que só existe em uma academia continua só nela.
+- A chave fica no servidor, nunca no aparelho. Só quem tem conta no backup pode pedir, e o cadastro é fechado.
+- Vão para a IA o pedido, o treino, os aparelhos da academia e os textos de Cuidados e Orientações. Peso, medidas, fotos e cargas não vão. A tela avisa isso antes do envio.
 - As trocas por academia funcionam sem IA.
+
+**Limite de gasto:** antes de chamar a IA, o servidor reserva o pior custo possível do pedido. Depois, acerta para o valor real. Se a resposta cair no meio, a reserva fica. Assim, o total anotado nunca é menor que o gasto. Um único Durable Object faz a conta, então dois pedidos ao mesmo tempo não passam juntos do limite.
+
+**Conexão ruim:** cada pedido tem um número. Se o celular perder a resposta, ele repete o pedido e recebe a mesma proposta, sem pagar de novo. As respostas guardadas são apagadas uma hora depois do último pedido.
+
+**Descartado:** o modelo reserva da API para pedidos recusados. Ele poderia cobrar duas vezes pelo mesmo pedido, o que dobraria a reserva em um limite que já é pequeno.
 
 ## 6. Login por senha, em vez de link ou código por e-mail
 

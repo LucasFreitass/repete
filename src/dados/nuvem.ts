@@ -46,13 +46,17 @@ export async function sair(): Promise<void> {
   await cliente?.auth.signOut({ scope: 'local' })
 }
 
+/** Prova de que a pessoa entrou na conta, renovada quando vence. */
+export async function acessoDaConta(): Promise<string> {
+  const { data: conta } = await exigirCliente().auth.getSession()
+  if (conta.session) return conta.session.access_token
+  if (!navigator.onLine) throw semRede()
+  throw new FalhaNaNuvem('conta', 'Entre de novo para continuar o backup.')
+}
+
 async function chamar<T>(funcao: string, valores?: object): Promise<T> {
   const banco = exigirCliente()
-  const { data: conta } = await banco.auth.getSession()
-  if (!conta.session) {
-    if (!navigator.onLine) throw semRede()
-    throw new FalhaNaNuvem('conta', 'Entre de novo para continuar o backup.')
-  }
+  await acessoDaConta()
   const { data, error, status } = await banco.rpc(funcao, valores)
   if (!error) return data as T
   if (status === 0) throw semRede()

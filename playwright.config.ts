@@ -1,6 +1,9 @@
+import { tmpdir } from 'node:os'
 import { defineConfig, devices } from '@playwright/test'
 
 const naNuvem = Boolean(process.env.CI)
+/** Pasta nova a cada vez, para o gasto simulado sempre começar do zero. */
+const pastaDoServidor = `${tmpdir()}/repete-servidor-${process.pid}`
 
 export default defineConfig({
   testDir: 'e2e',
@@ -26,5 +29,15 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     { command: 'node e2e/supabase-local.ts', port: 4181, reuseExistingServer: false },
+    {
+      command: [
+        `npx wrangler dev --port 4182 --assets dist-teste --persist-to ${pastaDoServidor}`,
+        '--var SUPABASE_URL:http://localhost:4181 ANTHROPIC_BASE_URL:http://localhost:4181/ia',
+        'ANTHROPIC_API_KEY:chave-de-teste',
+      ].join(' '),
+      port: 4182,
+      env: { WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' },
+      reuseExistingServer: false,
+    },
   ],
 })

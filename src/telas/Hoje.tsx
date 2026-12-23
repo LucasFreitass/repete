@@ -3,6 +3,7 @@ import { Link, useLocation } from 'wouter'
 import { BarraSemana } from '../componentes/BarraSemana'
 import { Folha } from '../componentes/Folha'
 import { ListaExercicios } from '../componentes/ListaExercicios'
+import { BotaoDeAjuste } from '../componentes/PedirAjuste'
 import { mudarAjustes } from '../dados/plano'
 import { finalizarSessao, iniciarSessao } from '../dados/sessao'
 import { horaDeMedir } from '../dominio/evolucao'
@@ -170,6 +171,7 @@ export function Hoje() {
           {momento !== 'feito' && treino.aquecimento && (
             <p className="aquecimento">{treino.aquecimento}</p>
           )}
+          {momento !== 'feito' && <BotaoDeAjuste key={treino.id} treino={treino} itens={itens} />}
           <ListaExercicios itens={itens} />
         </>
       ) : (

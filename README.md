@@ -56,23 +56,24 @@ flowchart LR
   Fn -- proposta validada --> UI
 ```
 
-O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A IA entra na fase 3.
+O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A IA só entra quando a pessoa pede um ajuste, e o app funciona inteiro sem ela.
 
 | Pasta | Conteúdo |
 |---|---|
 | `src/dominio` | Regras puras: catálogo, trocas, progressão de carga, semana e evolução |
 | `src/dados` | Banco local, sessão de treino e backup em arquivo e na nuvem |
 | `src/telas` e `src/componentes` | Interface em React |
+| `servidor` | Função que fala com a IA e controla o gasto do mês |
 | `supabase/migrations` | Tabelas, permissões e funções do backup |
 | `tests` e `e2e` | Testes das regras, dos bancos e do app inteiro |
 
-**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright e Cloudflare Workers. **Prevista:** API do Claude.
+**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright, Cloudflare Workers (com Durable Objects) e a API do Claude.
 
 As escolhas e o que foi descartado estão em [Decisões técnicas](docs/decisoes.md).
 
 ## Como rodar
 
-Requer Node 22 ou mais novo.
+Requer Node 24 ou mais novo.
 
 ```bash
 npm install
@@ -93,6 +94,14 @@ Um dos testes registra um treino sem internet, fecha o app, abre de novo e confe
 
 O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o SQL de `supabase/migrations` e troque em `.env.production` o endereço e a chave pública (`sb_publishable_...`) pelos seus. Desligue também o cadastro aberto ("Allow new users to sign up") e crie a sua conta pelo painel.
 
+### IA própria
+
+O app também funciona sem IA. Ela usa a conta do backup para saber quem pode pedir, então ligue o backup primeiro. Depois:
+
+1. No `wrangler.jsonc`, troque `SUPABASE_URL` e `SUPABASE_KEY` pelos seus e escolha o limite de gasto por mês em `LIMITE_MENSAL_USD`.
+2. Publique com `npm run build` e `npx wrangler deploy`.
+3. Na Cloudflare, cadastre a chave da API do Claude como segredo, com o nome `ANTHROPIC_API_KEY`.
+
 ## Andamento
 
 - [x] Pesquisa, visual e arquitetura
@@ -104,7 +113,9 @@ O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o
 - [x] Backup ligado no app publicado
 - [ ] Teste de restauração em um iPhone
 - [x] Modo demonstração, para testar sem criar conta
-- [ ] **Fase 3:** ajuste do treino por texto
+- [x] **Fase 3:** ajuste do treino por texto, testado com uma IA simulada
+- [ ] IA de verdade ligada no app publicado
+- [ ] Exemplo do ajuste por texto na demonstração
 
 ## Privacidade
 

@@ -4,6 +4,7 @@ import { EscolherExercicio } from '../componentes/EscolherExercicio'
 import { Confirmar } from '../componentes/Folha'
 import { ListaExercicios } from '../componentes/ListaExercicios'
 import { Passador } from '../componentes/Passador'
+import { BotaoDeAjuste } from '../componentes/PedirAjuste'
 import { apagarTreino, novoItem, salvarTreino } from '../dados/plano'
 import { iniciarSessao } from '../dados/sessao'
 import { buscarExercicio } from '../dominio/catalogo'
@@ -54,6 +55,7 @@ function Visao({ treino, aoEditar }: { treino: Treino; aoEditar: () => void }) {
         {dia}, {treino.minutos} min, em {academia.nome}
       </p>
       {treino.aquecimento && <p className="aquecimento">{treino.aquecimento}</p>}
+      <BotaoDeAjuste treino={treino} itens={itens} />
       <ListaExercicios itens={itens} />
       {itens.length === 0 && <p className="suave">Este treino ainda não tem exercícios.</p>}
       <div className="acao">

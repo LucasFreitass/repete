@@ -38,7 +38,11 @@ function cabecalhosDaPrevia(modo: string): Record<string, string> {
 }
 
 export default defineConfig(({ mode }) => ({
-  preview: { headers: cabecalhosDaPrevia(mode) },
+  preview: {
+    headers: cabecalhosDaPrevia(mode),
+    // Nos testes, o pedido à IA vai para o servidor rodando ao lado.
+    proxy: { '/api': 'http://localhost:4182' },
+  },
   // Fontes embutidas no CSS seriam bloqueadas pela política de segurança.
   build: { assetsInlineLimit: 0 },
   plugins: [

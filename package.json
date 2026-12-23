@@ -7,8 +7,8 @@
   "scripts": {
     "imagens": "node scripts/baixar-imagens.mjs",
     "dev": "vite",
-    "tipos": "tsc",
-    "build": "tsc && vite build",
+    "tipos": "tsc && tsc -p servidor",
+    "build": "npm run tipos && vite build",
     "preview": "vite preview",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -16,6 +16,7 @@
     "e2e": "vite build --mode teste --outDir dist-teste && playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/sofia-sans": "^5.3.1",
     "@fontsource/sofia-sans-extra-condensed": "^5.3.1",
     "@supabase/supabase-js": "^2.121.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",

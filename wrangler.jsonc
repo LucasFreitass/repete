@@ -1,8 +1,21 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "repete",
+  "main": "servidor/index.ts",
   "compatibility_date": "2026-12-23",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    // Só o pedido à IA passa pelo servidor. O resto são arquivos.
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ASSISTENTE", "class_name": "Assistente" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Assistente"] }],
+  // Endereço e chave pública do backup, os mesmos de .env.production.
+  "vars": {
+    "SUPABASE_URL": "https://fdhbyzbmonipzgmghipa.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_9ttVBtPDvqO1pNO8s8n06g_i72nOcEs",
+    "LIMITE_MENSAL_USD": "2"
   }
 }

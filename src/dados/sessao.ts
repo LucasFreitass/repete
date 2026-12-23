@@ -1,7 +1,7 @@
 import { buscarExercicio } from '../dominio/catalogo'
 import { proximoItem } from '../dominio/progressao'
 import { dataLocal } from '../dominio/semana'
-import type { Academia, Serie, Sessao, Treino, Troca } from '../dominio/tipos'
+import type { Academia, ItemTreino, Serie, Sessao, Treino, Troca } from '../dominio/tipos'
 import { cargaPortatil, resolverTreino } from '../dominio/trocas'
 import { banco, novoId } from './banco'
 
@@ -10,10 +10,24 @@ export function sessaoAberta(db = banco): Promise<Sessao | undefined> {
 }
 
 /** Começa o treino, ou volta para o que já estava aberto. */
-export async function iniciarSessao(
+export function iniciarSessao(
   treino: Treino,
   academia: Academia,
   trocas: Troca[],
+  db = banco,
+): Promise<string> {
+  const itens = resolverTreino(treino, academia, trocas).map(({ item, exercicio }) => ({
+    ...item,
+    exercicioId: exercicio.id,
+  }))
+  return iniciarCom(itens, treino, academia, db)
+}
+
+/** Começa o treino do dia com outros exercícios, sem mexer no plano. */
+export async function iniciarCom(
+  itens: ItemTreino[],
+  treino: Treino,
+  academia: Academia,
   db = banco,
 ): Promise<string> {
   return db.transaction('rw', db.sessoes, async () => {
@@ -30,10 +44,7 @@ export async function iniciarSessao(
       inicio: Date.now(),
       fim: null,
       aberta: 1,
-      itens: resolverTreino(treino, academia, trocas).map(({ item, exercicio }) => ({
-        ...item,
-        exercicioId: exercicio.id,
-      })),
+      itens,
       atual: 0,
       descansoAte: null,
     }
