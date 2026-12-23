@@ -1,0 +1,22 @@
+# Dependências e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Imagens com licença própria, baixadas na montagem
+public/exercicios/
+
+# Dados pessoais exportados do app
+*.repete.json
+
+# Sistema e ferramentas
+.DS_Store
+*.log
+.wrangler/
+.claude/settings.local.json
