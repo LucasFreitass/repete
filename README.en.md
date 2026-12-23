@@ -64,7 +64,7 @@ The device is the primary source of data. The cloud is a backup, so a weak signa
 | `src/telas` and `src/componentes` | React interface |
 | `tests` and `e2e` | Tests for the rules, the database and the whole app |
 
-**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest and Playwright. **Planned:** Supabase, Cloudflare Pages and the Claude API.
+**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest and Playwright. **Planned:** Supabase, Cloudflare Workers and the Claude API.
 
 The reasoning behind each choice is in [Technical decisions](docs/decisoes.md) (in Portuguese).
 

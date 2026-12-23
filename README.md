@@ -62,7 +62,7 @@ O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a f
 | `src/telas` e `src/componentes` | Interface em React |
 | `tests` e `e2e` | Testes das regras, do banco e do app inteiro |
 
-**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest e Playwright. **Previstas:** Supabase, Cloudflare Pages e API do Claude.
+**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest e Playwright. **Previstas:** Supabase, Cloudflare Workers e API do Claude.
 
 As escolhas e o que foi descartado estão em [Decisões técnicas](docs/decisoes.md).
 

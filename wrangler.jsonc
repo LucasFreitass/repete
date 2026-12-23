@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "repete",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./dist"
+  }
+}
