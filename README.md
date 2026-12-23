@@ -4,13 +4,15 @@
 
 App de treino que funciona sem internet, já vem com a carga da última vez e adapta os exercícios à academia em que você está.
 
+**[Abrir o app](https://repete.lucasfreitass.workers.dev)** · abre no navegador, sem criar conta
+
 **Português** · [English](README.en.md)
 
 [![Verificar](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml/badge.svg)](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml)
 
 <img src="docs/assets/app.png" alt="Quatro telas do app: treino do dia, registro da série, troca de exercício e resumo do treino">
 
-> **Em construção.** O app já registra treinos sem internet. Falta publicar e validar no iPhone. Veja o [andamento](#andamento).
+> **Em construção.** O app está no ar e já registra treinos sem internet. Falta validar no iPhone. Veja o [andamento](#andamento).
 
 ## O problema
 
@@ -62,7 +64,7 @@ O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a f
 | `src/telas` e `src/componentes` | Interface em React |
 | `tests` e `e2e` | Testes das regras, do banco e do app inteiro |
 
-**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest e Playwright. **Previstas:** Supabase, Cloudflare Workers e API do Claude.
+**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest, Playwright e Cloudflare Workers. **Previstas:** Supabase e API do Claude.
 
 As escolhas e o que foi descartado estão em [Decisões técnicas](docs/decisoes.md).
 
@@ -89,7 +91,8 @@ Um dos testes registra um treino sem internet, fecha o app, abre de novo e confe
 
 - [x] Pesquisa, visual e arquitetura
 - [x] **Fase 1:** registro, trocas, cronômetro, edição do plano e uso offline
-- [ ] Publicar e validar em um iPhone
+- [x] Publicação na Cloudflare
+- [ ] Validação em um iPhone
 - [ ] **Fase 2:** backup, restauração e evolução
 - [ ] **Fase 3:** ajuste do treino por texto
 - [ ] Modo demonstração, para testar sem criar conta

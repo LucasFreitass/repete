@@ -4,13 +4,15 @@
 
 A workout app that works offline, starts from the weights you lifted last time, and adapts your exercises to whichever gym you are in.
 
+**[Open the app](https://repete.lucasfreitass.workers.dev)** · runs in the browser, no account needed (interface in Portuguese)
+
 [Português](README.md) · **English**
 
 [![Verificar](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml/badge.svg)](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml)
 
 <img src="docs/assets/app.png" alt="Four app screens: today's workout, logging a set, swapping an exercise and the workout summary">
 
-> **Work in progress.** The app already logs workouts offline. Publishing it and testing on an iPhone come next. See the [roadmap](#roadmap).
+> **Work in progress.** The app is live and already logs workouts offline. Testing on an iPhone comes next. See the [roadmap](#roadmap).
 
 The name comes from "rep" and the Portuguese verb *repetir*, "to repeat".
 
@@ -64,7 +66,7 @@ The device is the primary source of data. The cloud is a backup, so a weak signa
 | `src/telas` and `src/componentes` | React interface |
 | `tests` and `e2e` | Tests for the rules, the database and the whole app |
 
-**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest and Playwright. **Planned:** Supabase, Cloudflare Workers and the Claude API.
+**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest, Playwright and Cloudflare Workers. **Planned:** Supabase and the Claude API.
 
 The reasoning behind each choice is in [Technical decisions](docs/decisoes.md) (in Portuguese).
 
@@ -91,7 +93,8 @@ One of the tests logs a workout offline, closes the app, opens it again and chec
 
 - [x] Research, design and architecture
 - [x] **Phase 1:** logging, swaps, rest timer, plan editing and offline use
-- [ ] Publish and validate on an iPhone
+- [x] Published on Cloudflare
+- [ ] Validation on an iPhone
 - [ ] **Phase 2:** backup, restore and progress
 - [ ] **Phase 3:** change the workout by text
 - [ ] Demo mode, to try it without an account
