@@ -101,7 +101,7 @@ The app works without a backup. To turn yours on, create a Supabase project, run
 - [x] **Phase 1:** logging, swaps, rest timer, plan editing and offline use
 - [x] Published on Cloudflare
 - [x] First full workout on an iPhone
-- [ ] Airplane mode test on an iPhone
+- [x] Airplane mode test on an iPhone
 - [x] **Phase 2:** charts, body weight, measurements, photos, and backup tested on a local Postgres
 - [x] Backup turned on in the published app
 - [ ] Restore test on an iPhone

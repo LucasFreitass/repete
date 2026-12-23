@@ -291,3 +291,21 @@ test('corrige o exercício pela tela dele', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Desenvolvimento na máquina')
   await expect(page.getByRole('listitem').getByText('40 kg × 10')).toBeVisible()
 })
+
+test('explica como anotar a carga e conta os dois halteres no total', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, 'Começar treino').click()
+  await expect(page.getByText('Se usar anilhas, some os dois lados.')).toBeVisible()
+
+  await botao(page, '1 de 7').click()
+  await botao(page, /Elevação lateral/).click()
+  await expect(page.getByText('Anote o peso de um halter só.')).toBeVisible()
+  await preencherCarga(page, '5')
+  await botao(page, 'Concluir série 1').click()
+
+  await botao(page, '2 de 7').click()
+  await botao(page, 'Finalizar agora').click()
+  // 5 kg em cada mão, 12 repetições.
+  await expect(page.locator('.numeros')).toContainText('kg no total120')
+})

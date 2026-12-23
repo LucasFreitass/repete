@@ -1,3 +1,4 @@
+import { comoAnotarCarga } from '../dominio/progressao'
 import type { Exercicio } from '../dominio/tipos'
 import { Passador } from './Passador'
 
@@ -18,6 +19,7 @@ export function CamposSerie({ exercicio, porLado, valores, aoMudar }: Props) {
   const { medida, incremento } = exercicio
   if (medida === 'livre') return null
   const lado = porLado ? ' por lado' : ''
+  const comoAnotar = medida === 'carga' && comoAnotarCarga(exercicio)
   return (
     <div className={medida === 'carga' ? 'campos dois' : 'campos'}>
       {medida === 'carga' && (
@@ -35,6 +37,7 @@ export function CamposSerie({ exercicio, porLado, valores, aoMudar }: Props) {
         valor={valores.reps}
         aoMudar={(reps) => aoMudar({ ...valores, reps })}
       />
+      {comoAnotar && <p className="como-anotar">{comoAnotar}</p>}
     </div>
   )
 }

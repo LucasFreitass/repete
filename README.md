@@ -99,7 +99,7 @@ O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o
 - [x] **Fase 1:** registro, trocas, cronômetro, edição do plano e uso offline
 - [x] Publicação na Cloudflare
 - [x] Primeiro treino completo em um iPhone
-- [ ] Teste em modo avião no iPhone
+- [x] Teste em modo avião no iPhone
 - [x] **Fase 2:** gráficos, peso, medidas, fotos e backup testado em um Postgres local
 - [x] Backup ligado no app publicado
 - [ ] Teste de restauração em um iPhone

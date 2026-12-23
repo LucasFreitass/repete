@@ -34,6 +34,8 @@ Se o exercício feito foi outro, dá para corrigir no próprio histórico. As s�
 
 Em máquinas e polias, o histórico de carga é separado por academia, porque o mesmo número de placas pesa diferente em cada aparelho. Halteres e barras compartilham o histórico.
 
+Para os números continuarem comparáveis, a tela da série diz como anotar quando há dúvida: a soma dos dois lados nas anilhas e o peso de um só nos halteres. O total do treino conta os dois halteres.
+
 ## 5. A IA propõe, a pessoa confirma
 
 **Motivo:** a resposta segue um formato validado e só pode usar exercícios do catálogo, que têm demonstração e instruções. Nada muda sem confirmação.

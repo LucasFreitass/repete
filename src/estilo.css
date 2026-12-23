@@ -602,7 +602,8 @@ section > .linha-treino,
 .demo {
   display: grid;
   place-items: center;
-  height: clamp(170px, 31vh, 300px);
+  /* Encolhe mais nas telas baixas, para a sugestão de carga caber acima do botão. */
+  height: clamp(160px, 52vh - 178px, 290px);
   overflow: hidden;
   border-radius: 20px;
   background: #d9eefb;
@@ -678,6 +679,12 @@ section > .linha-treino,
 }
 .campos.dois {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.como-anotar {
+  grid-column: 1 / -1;
+  margin-top: -2px;
+  color: var(--suave);
+  font-size: 14px;
 }
 
 .passador {

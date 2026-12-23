@@ -29,6 +29,8 @@ export interface Exercicio {
   equipamentos: Equipamento[]
   /** Quanto somar quando for hora de subir a carga, em kg. */
   incremento: number
+  /** Dois halteres ou duas polias, em que se anota o peso de um só. */
+  doisPesos?: true
   /** Do melhor substituto para o pior. */
   substitutos: string[]
   /** Presente quando o exercício exige mais da lombar. */

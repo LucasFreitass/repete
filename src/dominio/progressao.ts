@@ -1,4 +1,5 @@
-import type { Exercicio, ItemTreino, Serie } from './tipos'
+import { buscarExercicio } from './catalogo'
+import type { Equipamento, Exercicio, ItemTreino, Serie } from './tipos'
 
 type Feita = Pick<Serie, 'carga' | 'reps' | 'ordem'>
 
@@ -51,10 +52,27 @@ export function proximoItem(
   return antes >= 0 ? antes : null
 }
 
-export function volume(series: Pick<Serie, 'carga' | 'reps' | 'itemId'>[], itens: ItemTreino[]) {
+/** Como anotar a carga, só nos exercícios em que o número deixa dúvida. */
+export function comoAnotarCarga({ equipamentos, doisPesos }: Exercicio): string | null {
+  const usa = (...opcoes: Equipamento[]) => opcoes.some((opcao) => equipamentos.includes(opcao))
+  if (doisPesos) {
+    return usa('polia') ? 'Anote o peso de uma polia só.' : 'Anote o peso de um halter só.'
+  }
+  if (usa('barra')) return 'Some as anilhas dos dois lados e a barra.'
+  if (usa('leg-press')) return 'Some as anilhas dos dois lados.'
+  if (usa('maquina-supino', 'maquina-ombro')) return 'Se usar anilhas, some os dois lados.'
+  return null
+}
+
+/** Total levantado. Conta os dois pesos e os dois lados, mesmo anotando um só. */
+export function volume(
+  series: Pick<Serie, 'carga' | 'reps' | 'itemId' | 'exercicioId'>[],
+  itens: ItemTreino[],
+): number {
   const porLado = new Set(itens.filter((item) => item.porLado).map((item) => item.id))
-  return series.reduce(
-    (total, serie) => total + serie.carga * serie.reps * (porLado.has(serie.itemId) ? 2 : 1),
-    0,
-  )
+  return series.reduce((total, { carga, reps, itemId, exercicioId }) => {
+    const pesos = buscarExercicio(exercicioId).doisPesos ? 2 : 1
+    const lados = porLado.has(itemId) ? 2 : 1
+    return total + carga * reps * pesos * lados
+  }, 0)
 }

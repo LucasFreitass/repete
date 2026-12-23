@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { academiasDeExemplo, treinosDeExemplo } from '../src/dados/exemplo'
 import { buscarExercicio, catalogo, existeExercicio } from '../src/dominio/catalogo'
-import { preencher, proximoItem, sugerirCarga, volume } from '../src/dominio/progressao'
+import {
+  comoAnotarCarga,
+  preencher,
+  proximoItem,
+  sugerirCarga,
+  volume,
+} from '../src/dominio/progressao'
 import {
   dataLocal,
   feitosNaSemana,
@@ -166,12 +172,39 @@ describe('progressão', () => {
     expect(
       volume(
         [
-          { itemId: 'x', carga: 10, reps: 10 },
-          { itemId: 'y', carga: 10, reps: 10 },
+          { itemId: 'x', exercicioId: 'leg-press', carga: 10, reps: 10 },
+          { itemId: 'y', exercicioId: 'remada-unilateral', carga: 10, reps: 10 },
         ],
         itens,
       ),
     ).toBe(300)
+  })
+
+  it('conta os dois halteres no volume, mesmo anotando um só', () => {
+    const dois = { itemId: 'x', exercicioId: 'supino-reto-halteres', carga: 14, reps: 10 }
+    const um = { itemId: 'x', exercicioId: 'agachamento-goblet', carga: 14, reps: 10 }
+    expect(volume([dois], [item])).toBe(280)
+    expect(volume([um], [item])).toBe(140)
+    expect(volume([dois], [{ ...item, porLado: true }])).toBe(560)
+  })
+
+  it('explica como anotar a carga só quando há dúvida', () => {
+    const explicacao = (id: string) => comoAnotarCarga(buscarExercicio(id))
+    expect(explicacao('desenvolvimento-maquina')).toBe('Se usar anilhas, some os dois lados.')
+    expect(explicacao('leg-press')).toBe('Some as anilhas dos dois lados.')
+    expect(explicacao('supino-barra')).toBe('Some as anilhas dos dois lados e a barra.')
+    expect(explicacao('rosca-martelo')).toBe('Anote o peso de um halter só.')
+    expect(explicacao('crucifixo-polia')).toBe('Anote o peso de uma polia só.')
+    expect(explicacao('agachamento-goblet')).toBeNull()
+    expect(explicacao('puxada-frontal')).toBeNull()
+  })
+
+  it('só marca dois pesos em exercícios com halteres ou polia', () => {
+    for (const { id, doisPesos, medida, equipamentos } of catalogo) {
+      if (!doisPesos) continue
+      expect(medida, id).toBe('carga')
+      expect(equipamentos.includes('halteres') || equipamentos.includes('polia'), id).toBe(true)
+    }
   })
 })
 

@@ -50,6 +50,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['supino-maquina', 'supino-barra', 'flexao'],
     passos: [
       'Sente com os halteres nas coxas e deite levando-os junto ao peito.',
@@ -68,6 +69,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['supino-maquina', 'supino-barra', 'flexao-inclinada'],
     passos: [
       'Incline o banco entre 30 e 45 graus.',
@@ -104,6 +106,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['polia'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['voador', 'crucifixo-halteres'],
     passos: [
       'Ajuste as polias na altura dos ombros ou um pouco acima.',
@@ -122,6 +125,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['voador', 'crucifixo-polia'],
     passos: [
       'Deite com os halteres acima do peito e as palmas frente a frente.',
@@ -254,6 +258,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['remada-baixa', 'remada-unilateral'],
     passos: [
       'Incline o banco a uns 45 graus e deite de bruços, com o peito apoiado.',
@@ -310,6 +315,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['desenvolvimento-maquina', 'elevacao-lateral'],
     passos: [
       'Sente com o encosto quase reto e as costas apoiadas.',
@@ -328,6 +334,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['desenvolvimento-halteres', 'desenvolvimento-maquina'],
     passos: [
       'Em pé, com os halteres ao lado do corpo.',
@@ -364,6 +371,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['crucifixo-inverso-maquina', 'crucifixo-inverso-polia', 'face-pull'],
     passos: [
       'Incline o banco a uns 45 graus e apoie o peito nele.',
@@ -383,6 +391,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['polia'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['crucifixo-inverso-maquina', 'crucifixo-inverso-halteres', 'face-pull'],
     passos: [
       'Ajuste as polias na altura dos ombros e cruze os cabos.',
@@ -439,6 +448,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['rosca-martelo'],
     passos: [
       'Em pé, com os halteres ao lado do corpo.',
@@ -457,6 +467,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['rosca-alternada'],
     passos: [
       'Segure os halteres com as palmas viradas para o corpo.',
@@ -568,6 +579,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 1,
+    doisPesos: true,
     substitutos: ['leg-press', 'agachamento-goblet'],
     passos: [
       'Em pé, com um halter em cada mão.',
@@ -640,6 +652,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['elevacao-pelvica-halter', 'flexora', 'flexora-deitada'],
     lombar: {
       aviso: 'Este exige bastante da lombar. Use carga leve e pare se a dor aparecer.',
@@ -680,6 +693,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres'],
     incremento: 2,
+    doisPesos: true,
     substitutos: ['panturrilha-leg'],
     passos: [
       'Em pé, com um halter em cada mão.',
