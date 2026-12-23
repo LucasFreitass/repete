@@ -125,6 +125,27 @@ button:disabled {
   flex-direction: column;
 }
 
+.faixa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 var(--margem);
+  border-bottom: 1px solid var(--linha);
+  color: var(--suave);
+  font-size: 14px;
+}
+.faixa a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--texto);
+  font-weight: 700;
+}
+
 .rolagem {
   flex: 1;
   min-height: 0;
@@ -1354,6 +1375,8 @@ textarea.campo {
   margin-top: 14px;
   background: var(--linha);
 }
-.primeira-vez .acao .texto-botao {
-  justify-self: center;
+.primeira-vez .links {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
 }

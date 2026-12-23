@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Redirect, Route, Router, Switch, useLocation } from 'wouter'
 import { useHashLocation } from 'wouter/use-hash-location'
 import { manterBackup } from './dados/envio'
+import { emDemonstracao } from './dados/modo'
 import type { MedidaCorporal } from './dominio/tipos'
 import { ContextoDados, useCarregarDados } from './ganchos'
 import { AcademiaTela } from './telas/AcademiaTela'
@@ -63,6 +64,18 @@ function AvisoDeFalha() {
   )
 }
 
+/** Some durante o treino, que precisa da tela inteira. */
+function FaixaDaDemonstracao() {
+  const [local] = useLocation()
+  if (!emDemonstracao || local === '/treino') return null
+  return (
+    <aside className="faixa" aria-label="Demonstração">
+      <span>Demonstração com dados fictícios</span>
+      <a href="/">Usar o app</a>
+    </aside>
+  )
+}
+
 function Telas() {
   const dados = useCarregarDados()
   const [local] = useLocation()
@@ -115,6 +128,7 @@ export function App() {
   return (
     <Router hook={useHashLocation}>
       <div className="app">
+        <FaixaDaDemonstracao />
         <Telas />
         <AvisoDeFalha />
       </div>

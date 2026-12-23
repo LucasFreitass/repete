@@ -67,3 +67,13 @@ O SQL do backup roda nos testes em um Postgres de verdade, em memória. Eles con
 **Motivo:** fotos do corpo são o dado mais sensível do app, e nenhum recurso precisa delas na nuvem. Elas não entram no backup nem no arquivo exportado. Ao guardar, o app reduz a imagem e descarta o local onde ela foi tirada.
 
 **Custo:** se o app for apagado, as fotos vão junto. A tela avisa e oferece salvar uma cópia fora do app.
+
+## 10. A demonstração é o próprio app, com outro banco
+
+**Motivo:** quem abre o app pela primeira vez vê telas vazias, que não mostram a evolução nem a carga já preenchida. O endereço com `?demo` abre o mesmo app com dez semanas de treinos inventados.
+
+- Os dados ficam em um banco separado, e o backup é desligado. Assim, a demonstração não encosta nos treinos de quem já usa o app no mesmo aparelho.
+- As datas são calculadas a partir de hoje, então o histórico sempre termina ontem e há um treino para começar.
+- O que a pessoa testar continua lá no mesmo dia. No dia seguinte, tudo volta ao começo.
+
+**Descartado:** uma conta de teste compartilhada. Ela exigiria senha pública, e um visitante veria o que o outro mudou.

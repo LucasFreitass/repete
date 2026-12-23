@@ -3,6 +3,7 @@ import { SituacaoDoBackup } from '../componentes/Backup'
 import { Chave } from '../componentes/Chave'
 import { Importar } from '../componentes/Importar'
 import { exportarArquivo } from '../dados/arquivo'
+import { emDemonstracao } from '../dados/modo'
 import { temNuvem } from '../dados/nuvem'
 import { criarAcademia, mudarAjustes } from '../dados/plano'
 import { formatarData } from '../dominio/formato'
@@ -75,19 +76,37 @@ export function AjustesTela() {
         </>
       )}
 
-      <h2 className="secao">{temNuvem ? 'Cópia em arquivo' : 'Seus dados'}</h2>
-      <p className="suave">
-        {ligacao ? 'As fotos de progresso não entram na cópia.' : 'Tudo fica só neste aparelho.'}{' '}
-        {ultimaExportacao
-          ? `Última cópia: ${formatarData(dataLocal(new Date(ultimaExportacao)))}.`
-          : 'Exporte uma cópia de vez em quando para não perder o histórico.'}
-      </p>
-      <div className="lado-a-lado">
-        <button type="button" className="botao secundario" onClick={() => void exportarArquivo()}>
-          Exportar
-        </button>
-        <Importar className="botao secundario">Importar</Importar>
-      </div>
+      {emDemonstracao ? (
+        <>
+          <h2 className="secao">Seus dados</h2>
+          <p className="suave">
+            Os treinos e as medidas daqui são inventados. Pode mexer à vontade, porque amanhã tudo
+            volta ao começo. Para guardar os seus treinos, use o app.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 className="secao">{temNuvem ? 'Cópia em arquivo' : 'Seus dados'}</h2>
+          <p className="suave">
+            {ligacao
+              ? 'As fotos de progresso não entram na cópia.'
+              : 'Tudo fica só neste aparelho.'}{' '}
+            {ultimaExportacao
+              ? `Última cópia: ${formatarData(dataLocal(new Date(ultimaExportacao)))}.`
+              : 'Exporte uma cópia de vez em quando para não perder o histórico.'}
+          </p>
+          <div className="lado-a-lado">
+            <button
+              type="button"
+              className="botao secundario"
+              onClick={() => void exportarArquivo()}
+            >
+              Exportar
+            </button>
+            <Importar className="botao secundario">Importar</Importar>
+          </div>
+        </>
+      )}
 
       <h2 className="secao">Sobre</h2>
       <p className="suave">

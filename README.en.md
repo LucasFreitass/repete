@@ -4,7 +4,7 @@
 
 A workout app that works offline, starts from the weights you lifted last time, and adapts your exercises to whichever gym you are in.
 
-**[Open the app](https://repete.lucasfreitass.workers.dev)** · runs in the browser, no account needed (interface in Portuguese)
+**[See the demo](https://repete.lucasfreitass.workers.dev/?demo)** · sample data, no account needed, interface in Portuguese · [open the empty app](https://repete.lucasfreitass.workers.dev)
 
 [Português](README.md) · **English**
 
@@ -105,8 +105,8 @@ The app works without a backup. To turn yours on, create a Supabase project, run
 - [x] **Phase 2:** charts, body weight, measurements, photos, and backup tested on a local Postgres
 - [x] Backup turned on in the published app
 - [ ] Restore test on an iPhone
+- [x] Demo mode, to try it without an account
 - [ ] **Phase 3:** change the workout by text
-- [ ] Demo mode, to try it without an account
 
 ## Privacy
 

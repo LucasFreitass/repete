@@ -4,7 +4,7 @@
 
 App de treino que funciona sem internet, já vem com a carga da última vez e adapta os exercícios à academia em que você está.
 
-**[Abrir o app](https://repete.lucasfreitass.workers.dev)** · abre no navegador, sem criar conta
+**[Ver a demonstração](https://repete.lucasfreitass.workers.dev/?demo)** · dados fictícios, sem criar conta · [abrir o app vazio](https://repete.lucasfreitass.workers.dev)
 
 **Português** · [English](README.en.md)
 
@@ -103,8 +103,8 @@ O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o
 - [x] **Fase 2:** gráficos, peso, medidas, fotos e backup testado em um Postgres local
 - [x] Backup ligado no app publicado
 - [ ] Teste de restauração em um iPhone
+- [x] Modo demonstração, para testar sem criar conta
 - [ ] **Fase 3:** ajuste do treino por texto
-- [ ] Modo demonstração, para testar sem criar conta
 
 ## Privacidade
 

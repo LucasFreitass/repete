@@ -10,6 +10,7 @@ import type {
   Troca,
 } from '../dominio/tipos'
 import { academiasDeExemplo, ajustesDeExemplo, treinosDeExemplo } from './exemplo'
+import { emDemonstracao } from './modo'
 
 /** O que a nuvem já recebeu, para enviar só as diferenças. */
 export interface Enviado {
@@ -57,7 +58,7 @@ export class Banco extends Dexie {
   }
 }
 
-export const banco = new Banco()
+export const banco = new Banco(emDemonstracao ? 'repete-demo' : 'repete')
 
 /** randomUUID só existe em páginas seguras, o que exclui testes na rede local. */
 export function novoId(): string {

@@ -1,12 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
+import { emDemonstracao } from './modo'
 import type { Nuvem, Registro, Situacao } from './sincronizar'
 
 const endereco = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const chave = import.meta.env.VITE_SUPABASE_KEY as string | undefined
 
-/** Sem endereço configurado, o app funciona igual, só que sem o backup. */
+/** Sem endereço configurado e na demonstração, o app funciona igual, só que sem o backup. */
 const cliente =
-  endereco && chave
+  endereco && chave && !emDemonstracao
     ? createClient(endereco, chave, {
         auth: { storageKey: 'repete-conta', detectSessionInUrl: false },
       })

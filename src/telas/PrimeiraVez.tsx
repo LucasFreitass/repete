@@ -38,11 +38,16 @@ export function PrimeiraVez() {
             Começar com o treino pronto
           </button>
           <Importar className="botao secundario">Importar meu arquivo</Importar>
-          {temNuvem && (
-            <button type="button" className="texto-botao" onClick={() => setLigando(true)}>
-              Trazer do backup
-            </button>
-          )}
+          <div className="links">
+            {temNuvem && (
+              <button type="button" className="texto-botao" onClick={() => setLigando(true)}>
+                Trazer do backup
+              </button>
+            )}
+            <a href="/?demo" className="texto-botao">
+              Ver um exemplo
+            </a>
+          </div>
         </div>
       </div>
       {ligando && <LigarBackup locais={null} aoFechar={() => setLigando(false)} />}
