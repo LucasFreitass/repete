@@ -40,7 +40,7 @@ Repete fixes these three problems, in that order of priority.
 
 ## Design
 
-The week is a barbell. Each finished workout loads a plate, using the colors of competition weightlifting plates.
+The week is a barbell. Each finished workout loads a plate, using the colors of competition weightlifting plates. Tapping a plate opens that day's workout, to catch up or get ahead without changing the plan.
 
 It started as an [interactive prototype](docs/prototipo/index.html) that opens in any browser. All data is fictional, and the interface is in Portuguese.
 
