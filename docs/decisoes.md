@@ -10,9 +10,13 @@ Cada item traz o que foi escolhido, o motivo e o custo da escolha.
 
 ## 2. Dados primeiro no aparelho
 
-**Motivo:** academia costuma ter sinal ruim, e perder uma série registrada é a pior falha possível neste app. Cada série é gravada no IndexedDB na hora e entra em uma fila de envio.
+**Motivo:** academia costuma ter sinal ruim, e perder uma série registrada é a pior falha possível neste app. Cada série é gravada no IndexedDB na hora, e o envio acontece depois.
 
 **Custo:** é preciso tratar a sincronização com cuidado, incluindo envio repetido e restauração em outro aparelho.
+
+**Como funciona:** o app guarda um resumo do que a nuvem já recebeu, compara com os dados atuais e envia só a diferença. A ideia inicial era uma fila de mudanças, mas ela dependeria de cada gravação lembrar de entrar na fila. Comparando os próprios dados, nenhuma mudança escapa, e um envio interrompido continua de onde parou.
+
+**Um aparelho por vez:** quando um celular novo assume o backup, o antigo para de enviar. Isso evita juntar dois históricos diferentes, ao custo de não usar dois aparelhos ao mesmo tempo.
 
 ## 3. O plano e o histórico são separados
 
@@ -32,9 +36,11 @@ Em máquinas e polias, o histórico de carga é separado por academia, porque o 
 - O servidor registra o gasto e bloqueia ao atingir um teto mensal.
 - As trocas por academia funcionam sem IA.
 
-## 6. Login por código, em vez de link
+## 6. Login por senha, em vez de link ou código por e-mail
 
-**Motivo:** no iPhone, o link recebido por e-mail abre no navegador, que não compartilha a sessão com o app instalado. Um código digitado no próprio app evita isso.
+**Motivo:** no iPhone, o link recebido por e-mail abre no navegador, que não compartilha a sessão com o app instalado. Um código digitado no app resolveria, mas os projetos novos do Supabase só permitem editar o texto do e-mail com um servidor de envio próprio. A senha fica guardada no iPhone e não depende de e-mail nenhum.
+
+**Custo:** quem esquecer a senha troca pelo painel do Supabase. Como só contas convidadas entram, é aceitável.
 
 ## 7. Os testes usam a política de segurança da publicação
 
@@ -42,8 +48,16 @@ Em máquinas e polias, o histórico de carga é separado por academia, porque o 
 
 O app roda nos testes com o motor do Chrome e, a cada envio, também com o do Safari.
 
+O SQL do backup roda nos testes em um Postgres de verdade, em memória. Eles conferem que uma pessoa não lê nem altera os dados de outra e que, sem entrar na conta, nada responde.
+
 ## 8. Imagens fora do repositório
 
 **Motivo:** a licença do acervo RepDB permite usar as ilustrações em apps, com crédito, mas proíbe redistribuir o acervo. Um script baixa só as imagens usadas, na montagem do app.
 
 **Descartado:** um acervo popular de fotos cuja origem é incerta, segundo o próprio projeto.
+
+## 9. Fotos só no aparelho
+
+**Motivo:** fotos do corpo são o dado mais sensível do app, e nenhum recurso precisa delas na nuvem. Elas não entram no backup nem no arquivo exportado. Ao guardar, o app reduz a imagem e descarta o local onde ela foi tirada.
+
+**Custo:** se o app for apagado, as fotos vão junto. A tela avisa e oferece salvar uma cópia fora do app.

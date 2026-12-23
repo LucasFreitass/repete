@@ -32,7 +32,8 @@ O Repete resolve esses três pontos, nessa ordem de prioridade.
 | Troca por academia | Cada academia tem seus aparelhos. O app mostra só o que precisa mudar e sugere um substituto. | 1 |
 | Demonstração | Ilustração animada offline e vídeo dentro do app. | 1 |
 | Uso offline | Cada série é gravada no aparelho na hora. | 1 |
-| Backup e evolução | Sincronização na nuvem, gráficos de carga, peso e medidas. | 2 |
+| Evolução | Gráficos de frequência, cargas, peso e medidas, e comparação de fotos. | 2 |
+| Backup | Envia sozinho cada mudança e devolve tudo em um aparelho novo. As fotos nunca saem do celular. | 2 |
 | Ajuste por texto | "Só tenho halteres hoje" vira uma proposta de treino, que só vale depois de confirmada. | 3 |
 
 ## Visual
@@ -47,24 +48,25 @@ O ponto de partida foi um [protótipo interativo](docs/prototipo/index.html), qu
 flowchart LR
   subgraph Aparelho
     UI[App React] --> DB[(IndexedDB)]
-    DB --> Fila[Fila de envio]
+    DB --> Dif[Só o que mudou]
   end
-  Fila -- quando há internet --> PG[(Postgres)]
+  Dif -- quando há internet --> PG[(Postgres)]
   UI -- pedido em texto --> Fn[Função no servidor]
   Fn --> IA[API do Claude]
   Fn -- proposta validada --> UI
 ```
 
-O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A fila de envio, o Postgres e a IA entram nas fases 2 e 3.
+O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A IA entra na fase 3.
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/dominio` | Regras puras: catálogo, trocas, progressão de carga e semana |
-| `src/dados` | Banco local, sessão de treino e backup em arquivo |
+| `src/dominio` | Regras puras: catálogo, trocas, progressão de carga, semana e evolução |
+| `src/dados` | Banco local, sessão de treino e backup em arquivo e na nuvem |
 | `src/telas` e `src/componentes` | Interface em React |
-| `tests` e `e2e` | Testes das regras, do banco e do app inteiro |
+| `supabase/migrations` | Tabelas, permissões e funções do backup |
+| `tests` e `e2e` | Testes das regras, dos bancos e do app inteiro |
 
-**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest, Playwright e Cloudflare Workers. **Previstas:** Supabase e API do Claude.
+**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright e Cloudflare Workers. **Prevista:** API do Claude.
 
 As escolhas e o que foi descartado estão em [Decisões técnicas](docs/decisoes.md).
 
@@ -81,11 +83,15 @@ npm run dev
 Testes:
 
 ```bash
-npm test                        # regras e banco local
-npm run build && npm run e2e    # app inteiro, com o Chrome instalado
+npm test                        # regras, banco local e permissões do backup
+npm run e2e                     # app inteiro, com o Chrome instalado
 ```
 
-Um dos testes registra um treino sem internet, fecha o app, abre de novo e confere se as cargas continuam lá.
+Um dos testes registra um treino sem internet, fecha o app, abre de novo e confere se as cargas continuam lá. Outro liga o backup, abre o app em um aparelho novo e confere se tudo voltou.
+
+### Backup próprio
+
+O app funciona sem backup. Para ligar o seu, crie um projeto no Supabase, rode o SQL de `supabase/migrations` e informe na montagem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (a chave pública, `sb_publishable_...`).
 
 ## Andamento
 
@@ -93,7 +99,8 @@ Um dos testes registra um treino sem internet, fecha o app, abre de novo e confe
 - [x] **Fase 1:** registro, trocas, cronômetro, edição do plano e uso offline
 - [x] Publicação na Cloudflare
 - [ ] Validação em um iPhone
-- [ ] **Fase 2:** backup, restauração e evolução
+- [x] **Fase 2:** gráficos, peso, medidas, fotos e backup testado em um Postgres local
+- [ ] Ligar o backup no app publicado
 - [ ] **Fase 3:** ajuste do treino por texto
 - [ ] Modo demonstração, para testar sem criar conta
 

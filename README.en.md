@@ -34,7 +34,8 @@ Repete fixes these three problems, in that order of priority.
 | Gym switching | Each gym has its own equipment. The app shows only what has to change and suggests a substitute. | 1 |
 | Demonstrations | Animated illustrations offline, plus video inside the app. | 1 |
 | Offline use | Every set is saved on the device right away. | 1 |
-| Backup and progress | Cloud sync, plus charts for weights lifted, body weight and measurements. | 2 |
+| Progress | Charts for frequency, weights lifted, body weight and measurements, plus photo comparison. | 2 |
+| Backup | Uploads every change on its own and restores everything on a new device. Photos never leave the phone. | 2 |
 | Changes by text | "I only have dumbbells today" becomes a proposed workout, applied only after you confirm it. | 3 |
 
 ## Design
@@ -49,24 +50,25 @@ It started as an [interactive prototype](docs/prototipo/index.html) that opens i
 flowchart LR
   subgraph Device
     UI[React app] --> DB[(IndexedDB)]
-    DB --> Queue[Sync queue]
+    DB --> Diff[Only what changed]
   end
-  Queue -- when online --> PG[(Postgres)]
+  Diff -- when online --> PG[(Postgres)]
   UI -- text request --> Fn[Server function]
   Fn --> AI[Claude API]
   Fn -- validated proposal --> UI
 ```
 
-The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. The sync queue, Postgres and AI arrive in phases 2 and 3.
+The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. AI arrives in phase 3.
 
 | Folder | Contents |
 |---|---|
-| `src/dominio` | Pure rules: catalog, swaps, load progression and week |
-| `src/dados` | Local database, workout session and file backup |
+| `src/dominio` | Pure rules: catalog, swaps, load progression, week and progress |
+| `src/dados` | Local database, workout session, file and cloud backup |
 | `src/telas` and `src/componentes` | React interface |
-| `tests` and `e2e` | Tests for the rules, the database and the whole app |
+| `supabase/migrations` | Backup tables, permissions and functions |
+| `tests` and `e2e` | Tests for the rules, the databases and the whole app |
 
-**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest, Playwright and Cloudflare Workers. **Planned:** Supabase and the Claude API.
+**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase (Postgres), Vitest, PGlite, Playwright and Cloudflare Workers. **Planned:** the Claude API.
 
 The reasoning behind each choice is in [Technical decisions](docs/decisoes.md) (in Portuguese).
 
@@ -83,11 +85,15 @@ npm run dev
 Tests:
 
 ```bash
-npm test                        # rules and local database
-npm run build && npm run e2e    # whole app, using your installed Chrome
+npm test                        # rules, local database and backup permissions
+npm run e2e                     # whole app, using your installed Chrome
 ```
 
-One of the tests logs a workout offline, closes the app, opens it again and checks that the weights are still there.
+One of the tests logs a workout offline, closes the app, opens it again and checks that the weights are still there. Another turns on the backup, opens the app on a new device and checks that everything came back.
+
+### Your own backup
+
+The app works without a backup. To turn yours on, create a Supabase project, run the SQL in `supabase/migrations` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, `sb_publishable_...`) at build time.
 
 ## Roadmap
 
@@ -95,7 +101,8 @@ One of the tests logs a workout offline, closes the app, opens it again and chec
 - [x] **Phase 1:** logging, swaps, rest timer, plan editing and offline use
 - [x] Published on Cloudflare
 - [ ] Validation on an iPhone
-- [ ] **Phase 2:** backup, restore and progress
+- [x] **Phase 2:** charts, body weight, measurements, photos, and backup tested on a local Postgres
+- [ ] Turn on the backup in the published app
 - [ ] **Phase 3:** change the workout by text
 - [ ] Demo mode, to try it without an account
 
