@@ -20,3 +20,7 @@ public/exercicios/
 *.log
 .wrangler/
 .claude/settings.local.json
+
+# Resultados dos testes
+test-results/
+playwright-report/

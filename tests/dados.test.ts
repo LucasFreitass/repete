@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { gerarBackup, lerBackup, restaurarBackup } from '../src/dados/backup'
 import { Banco, comecarComExemplo } from '../src/dados/banco'
+import { apagarAcademia, escolherTroca, mudarAcademia, salvarTreino } from '../src/dados/plano'
 import * as sessoes from '../src/dados/sessao'
 import type { Academia, Treino } from '../src/dominio/tipos'
 
@@ -59,6 +60,7 @@ describe('sessão', () => {
 
   it('mudar o plano não altera treinos antigos', async () => {
     const id = await iniciar()
+    await concluir(id, 'om-1')
     await sessoes.finalizarSessao(id, db)
     await db.treinos.update('ombros', { nome: 'Outro', itens: [] })
     expect(await db.sessoes.get(id)).toMatchObject({ nome: 'Ombros, braços e core', aberta: 0 })
@@ -110,5 +112,65 @@ describe('backup', () => {
     await expect(restaurarBackup(quebrado, db)).rejects.toThrow()
     expect(await db.treinos.count()).toBe(6)
     expect(await db.academias.count()).toBe(2)
+  })
+})
+
+describe('plano e academias', () => {
+  it('não perde mudanças feitas em sequência na academia', async () => {
+    await Promise.all([
+      mudarAcademia(
+        'praia',
+        (a) => ({ equipamentos: a.equipamentos.filter((e) => e !== 'polia') }),
+        db,
+      ),
+      mudarAcademia(
+        'praia',
+        (a) => ({ equipamentos: a.equipamentos.filter((e) => e !== 'barra') }),
+        db,
+      ),
+    ])
+    const praia = await db.academias.get('praia')
+    expect(praia?.equipamentos).not.toContain('polia')
+    expect(praia?.equipamentos).not.toContain('barra')
+  })
+
+  it('esquece a troca quando o exercício do plano muda', async () => {
+    const treino = await db.treinos.get('superior-1')
+    const praia = await db.academias.get('praia')
+    const [item, outro] = treino?.itens ?? []
+    if (!treino || !praia || !item || !outro) throw new Error('exemplo incompleto')
+    await escolherTroca(praia, item, 'flexao', db)
+    await escolherTroca(praia, outro, 'puxada-triangulo', db)
+
+    const itens = treino.itens.map((i) =>
+      i.id === item.id ? { ...i, exercicioId: 'supino-barra' } : i,
+    )
+    await salvarTreino({ ...treino, itens }, db)
+    expect((await db.trocas.toArray()).map((troca) => troca.itemId)).toEqual([outro.id])
+  })
+
+  it('nunca apaga a última academia', async () => {
+    await apagarAcademia('principal', db)
+    expect((await db.ajustes.get('ajustes'))?.academiaAtual).toBe('praia')
+    await apagarAcademia('praia', db)
+    expect(await db.academias.count()).toBe(1)
+  })
+})
+
+describe('encerrar treino', () => {
+  it('descarta um treino sem nenhuma série', async () => {
+    const id = await iniciar()
+    await sessoes.finalizarSessao(id, db)
+    expect(await db.sessoes.count()).toBe(0)
+  })
+
+  it('não conta as horas de um treino esquecido aberto', async () => {
+    const id = await iniciar()
+    await concluir(id, 'om-1')
+    const cincoHorasAtras = Date.now() - 5 * 60 * 60 * 1000
+    await db.series.toCollection().modify({ feitaEm: cincoHorasAtras })
+    await sessoes.finalizarSessao(id, db)
+    const fim = (await db.sessoes.get(id))?.fim ?? 0
+    expect(fim).toBeLessThan(Date.now() - 4 * 60 * 60 * 1000)
   })
 })

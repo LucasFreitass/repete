@@ -1,0 +1,94 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { banco } from './dados/banco'
+import { dataLocal } from './dominio/semana'
+import type { Academia, Ajustes, Sessao, Treino, Troca } from './dominio/tipos'
+
+export interface Dados {
+  academias: Academia[]
+  academia: Academia
+  treinos: Treino[]
+  trocas: Troca[]
+  sessoes: Sessao[]
+  aberta: Sessao | undefined
+  ajustes: Ajustes
+}
+
+export const ContextoDados = createContext<Dados | null>(null)
+
+export function useDados(): Dados {
+  const dados = useContext(ContextoDados)
+  if (!dados) throw new Error('useDados precisa estar dentro do ContextoDados.')
+  return dados
+}
+
+/** Indefinido enquanto carrega e nulo quando o app ainda não foi configurado. */
+export function useCarregarDados(): Dados | null | undefined {
+  return useLiveQuery(async () => {
+    const [academias, treinos, trocas, sessoes, ajustes] = await Promise.all([
+      banco.academias.toArray(),
+      banco.treinos.orderBy('ordem').toArray(),
+      banco.trocas.toArray(),
+      banco.sessoes.orderBy('data').reverse().toArray(),
+      banco.ajustes.get('ajustes'),
+    ])
+    academias.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    const academia = academias.find((a) => a.id === ajustes?.academiaAtual) ?? academias[0]
+    if (!ajustes || !academia) return null
+    const aberta = sessoes.find((sessao) => sessao.aberta === 1)
+    return { academias, academia, treinos, trocas, sessoes, aberta, ajustes }
+  })
+}
+
+/** Relógio que só anda enquanto a tela precisa dele. */
+export function useAgora(ativo: boolean): number {
+  const [agora, setAgora] = useState(() => Date.now())
+  useEffect(() => {
+    if (!ativo) return
+    setAgora(Date.now())
+    const intervalo = setInterval(() => setAgora(Date.now()), 250)
+    return () => clearInterval(intervalo)
+  }, [ativo])
+  return agora
+}
+
+/** Impede a tela de apagar. O sistema solta a trava quando o app sai da frente. */
+export function useTelaAcesa(): void {
+  useEffect(() => {
+    let trava: WakeLockSentinel | null = null
+    let ativo = true
+    const pedir = async () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return
+      try {
+        const nova = await navigator.wakeLock.request('screen')
+        if (ativo) trava = nova
+        else await nova.release()
+      } catch {
+        // Bateria fraca ou navegador sem suporte: o treino segue normalmente.
+      }
+    }
+    pedir()
+    document.addEventListener('visibilitychange', pedir)
+    return () => {
+      ativo = false
+      document.removeEventListener('visibilitychange', pedir)
+      trava?.release()
+    }
+  }, [])
+}
+
+/** Data atual, que se corrige quando o app volta aberto do dia anterior. */
+export function useHoje(): Date {
+  const [hoje, setHoje] = useState(() => new Date())
+  useEffect(() => {
+    const conferir = () =>
+      setHoje((antes) => (dataLocal(antes) === dataLocal() ? antes : new Date()))
+    const intervalo = setInterval(conferir, 60_000)
+    document.addEventListener('visibilitychange', conferir)
+    return () => {
+      clearInterval(intervalo)
+      document.removeEventListener('visibilitychange', conferir)
+    }
+  }, [])
+  return hoje
+}

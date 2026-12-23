@@ -129,8 +129,26 @@ export async function trocarNaSessao(
   })
 }
 
+const FOLGA_NO_FIM = 10 * 60 * 1000
+
+/**
+ * Encerra o treino. Se ele ficou aberto e esquecido, a duração vai só até pouco
+ * depois da última série. Um treino sem nenhuma série é descartado.
+ */
 export async function finalizarSessao(sessaoId: string, db = banco): Promise<void> {
-  await db.sessoes.update(sessaoId, { fim: Date.now(), aberta: 0, descansoAte: null })
+  await db.transaction('rw', db.sessoes, db.series, async () => {
+    const series = await db.series.where('sessaoId').equals(sessaoId).toArray()
+    if (series.length === 0) {
+      await db.sessoes.delete(sessaoId)
+      return
+    }
+    const ultima = Math.max(...series.map((serie) => serie.feitaEm))
+    await db.sessoes.update(sessaoId, {
+      fim: Math.min(Date.now(), ultima + FOLGA_NO_FIM),
+      aberta: 0,
+      descansoAte: null,
+    })
+  })
 }
 
 export async function apagarSessao(sessaoId: string, db = banco): Promise<void> {
