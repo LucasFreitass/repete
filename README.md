@@ -6,7 +6,11 @@ App de treino que funciona sem internet, já vem com a carga da última vez e ad
 
 **Português** · [English](README.en.md)
 
-> **Em construção.** O visual e a arquitetura estão definidos, e o código do app entra na fase 1. Veja o [andamento](#andamento).
+[![Verificar](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml/badge.svg)](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml)
+
+<img src="docs/assets/app.png" alt="Quatro telas do app: treino do dia, registro da série, troca de exercício e resumo do treino">
+
+> **Em construção.** O app já registra treinos sem internet. Falta publicar e validar no iPhone. Veja o [andamento](#andamento).
 
 ## O problema
 
@@ -33,9 +37,7 @@ O Repete resolve esses três pontos, nessa ordem de prioridade.
 
 A semana é uma barra. Cada treino concluído coloca uma anilha, com as cores usadas no levantamento de peso.
 
-<img src="docs/assets/prototipo.png" width="560" alt="Protótipo com a tela do dia e a tela do treino em andamento">
-
-O protótipo é interativo: baixe e abra [`docs/prototipo/index.html`](docs/prototipo/index.html) no navegador. Os dados são fictícios.
+O ponto de partida foi um [protótipo interativo](docs/prototipo/index.html), que abre direto no navegador. Os dados são fictícios.
 
 ## Arquitetura
 
@@ -51,16 +53,43 @@ flowchart LR
   Fn -- proposta validada --> UI
 ```
 
-O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino.
+O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A fila de envio, o Postgres e a IA entram nas fases 2 e 3.
 
-**Tecnologias previstas:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase, Cloudflare Pages e API do Claude.
+| Pasta | Conteúdo |
+|---|---|
+| `src/dominio` | Regras puras: catálogo, trocas, progressão de carga e semana |
+| `src/dados` | Banco local, sessão de treino e backup em arquivo |
+| `src/telas` e `src/componentes` | Interface em React |
+| `tests` e `e2e` | Testes das regras, do banco e do app inteiro |
+
+**Em uso:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest e Playwright. **Previstas:** Supabase, Cloudflare Pages e API do Claude.
 
 As escolhas e o que foi descartado estão em [Decisões técnicas](docs/decisoes.md).
+
+## Como rodar
+
+Requer Node 22 ou mais novo.
+
+```bash
+npm install
+npm run imagens   # baixa as ilustrações dos exercícios
+npm run dev
+```
+
+Testes:
+
+```bash
+npm test                        # regras e banco local
+npm run build && npm run e2e    # app inteiro, com o Chrome instalado
+```
+
+Um dos testes registra um treino sem internet, fecha o app, abre de novo e confere se as cargas continuam lá.
 
 ## Andamento
 
 - [x] Pesquisa, visual e arquitetura
-- [ ] **Fase 1:** treinar com o app, offline e instalado no celular
+- [x] **Fase 1:** registro, trocas, cronômetro, edição do plano e uso offline
+- [ ] Publicar e validar em um iPhone
 - [ ] **Fase 2:** backup, restauração e evolução
 - [ ] **Fase 3:** ajuste do treino por texto
 - [ ] Modo demonstração, para testar sem criar conta
@@ -71,7 +100,7 @@ Este repositório tem só código e dados fictícios. Histórico, medidas, fotos
 
 ## Créditos
 
-- Ilustrações dos exercícios, a partir da fase 1: Exercise data by RepDB ([repdb.co](https://repdb.co)). Elas têm licença própria e não fazem parte deste repositório.
+- Ilustrações dos exercícios: Exercise data by RepDB ([repdb.co](https://repdb.co)). Elas têm licença própria e não fazem parte deste repositório.
 - Fontes: Sofia Sans e Sofia Sans Extra Condensed.
 
 O Repete não substitui a orientação de um profissional de saúde ou de educação física.

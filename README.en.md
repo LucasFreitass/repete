@@ -6,7 +6,11 @@ A workout app that works offline, starts from the weights you lifted last time, 
 
 [Português](README.md) · **English**
 
-> **Work in progress.** The design and architecture are settled, and the app code lands in phase 1. See the [roadmap](#roadmap).
+[![Verificar](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml/badge.svg)](https://github.com/LucasFreitass/repete/actions/workflows/verificar.yml)
+
+<img src="docs/assets/app.png" alt="Four app screens: today's workout, logging a set, swapping an exercise and the workout summary">
+
+> **Work in progress.** The app already logs workouts offline. Publishing it and testing on an iPhone come next. See the [roadmap](#roadmap).
 
 The name comes from "rep" and the Portuguese verb *repetir*, "to repeat".
 
@@ -35,9 +39,7 @@ Repete fixes these three problems, in that order of priority.
 
 The week is a barbell. Each finished workout loads a plate, using the colors of competition weightlifting plates.
 
-<img src="docs/assets/prototipo.png" width="560" alt="Prototype showing the daily screen and the active workout screen">
-
-The prototype is interactive: download [`docs/prototipo/index.html`](docs/prototipo/index.html) and open it in a browser. All data is fictional, and the interface is in Portuguese.
+It started as an [interactive prototype](docs/prototipo/index.html) that opens in any browser. All data is fictional, and the interface is in Portuguese.
 
 ## Architecture
 
@@ -53,16 +55,43 @@ flowchart LR
   Fn -- validated proposal --> UI
 ```
 
-The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout.
+The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. The sync queue, Postgres and AI arrive in phases 2 and 3.
 
-**Planned stack:** React, TypeScript, Vite, IndexedDB (Dexie), Supabase, Cloudflare Pages and the Claude API.
+| Folder | Contents |
+|---|---|
+| `src/dominio` | Pure rules: catalog, swaps, load progression and week |
+| `src/dados` | Local database, workout session and file backup |
+| `src/telas` and `src/componentes` | React interface |
+| `tests` and `e2e` | Tests for the rules, the database and the whole app |
+
+**In use:** React, TypeScript, Vite, IndexedDB (Dexie), Vitest and Playwright. **Planned:** Supabase, Cloudflare Pages and the Claude API.
 
 The reasoning behind each choice is in [Technical decisions](docs/decisoes.md) (in Portuguese).
+
+## Running it
+
+Requires Node 22 or newer.
+
+```bash
+npm install
+npm run imagens   # downloads the exercise illustrations
+npm run dev
+```
+
+Tests:
+
+```bash
+npm test                        # rules and local database
+npm run build && npm run e2e    # whole app, using your installed Chrome
+```
+
+One of the tests logs a workout offline, closes the app, opens it again and checks that the weights are still there.
 
 ## Roadmap
 
 - [x] Research, design and architecture
-- [ ] **Phase 1:** train with the app, offline and installed on the phone
+- [x] **Phase 1:** logging, swaps, rest timer, plan editing and offline use
+- [ ] Publish and validate on an iPhone
 - [ ] **Phase 2:** backup, restore and progress
 - [ ] **Phase 3:** change the workout by text
 - [ ] Demo mode, to try it without an account
@@ -73,7 +102,7 @@ This repository holds only code and fictional data. Workout history, measurement
 
 ## Credits
 
-- Exercise illustrations, from phase 1 on: Exercise data by RepDB ([repdb.co](https://repdb.co)). They have their own license and are not part of this repository.
+- Exercise illustrations: Exercise data by RepDB ([repdb.co](https://repdb.co)). They have their own license and are not part of this repository.
 - Fonts: Sofia Sans and Sofia Sans Extra Condensed.
 
 Repete does not replace advice from a health or fitness professional.

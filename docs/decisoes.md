@@ -36,7 +36,13 @@ Em máquinas e polias, o histórico de carga é separado por academia, porque o 
 
 **Motivo:** no iPhone, o link recebido por e-mail abre no navegador, que não compartilha a sessão com o app instalado. Um código digitado no próprio app evita isso.
 
-## 7. Imagens fora do repositório
+## 7. Os testes usam a política de segurança da publicação
+
+**Motivo:** a prévia local lê os mesmos cabeçalhos do arquivo `public/_headers`. Assim, um recurso bloqueado aparece nos testes, e não só depois de publicar. Foi como uma fonte embutida no CSS foi descoberta e corrigida.
+
+O app roda nos testes com o motor do Chrome e, a cada envio, também com o do Safari.
+
+## 8. Imagens fora do repositório
 
 **Motivo:** a licença do acervo RepDB permite usar as ilustrações em apps, com crédito, mas proíbe redistribuir o acervo. Um script baixa só as imagens usadas, na montagem do app.
 
