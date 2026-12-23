@@ -116,9 +116,11 @@ button:disabled {
 
 /* Estrutura */
 
+/* O conteúdo rola abaixo do relógio do iPhone, nunca por trás dele. */
 .app {
   position: fixed;
   inset: 0;
+  padding-top: env(safe-area-inset-top);
   display: flex;
   flex-direction: column;
 }
@@ -137,7 +139,7 @@ button:disabled {
   max-width: 480px;
   min-height: 100%;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 12px) var(--margem) 0;
+  padding: 12px var(--margem) 0;
 }
 
 .tela:not(:has(> .acao:not(:empty))) {

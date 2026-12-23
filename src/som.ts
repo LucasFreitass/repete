@@ -3,6 +3,9 @@ let contexto: AudioContext | null = null
 /** O iPhone só libera som depois de um toque, então prepare em um clique. */
 export function prepararSom(): void {
   try {
+    // Toca por cima da música, em vez de pausar o que a pessoa está ouvindo.
+    const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }
+    if (audioSession) audioSession.type = 'transient'
     contexto ??= new AudioContext()
     if (contexto.state === 'suspended') void contexto.resume()
   } catch {

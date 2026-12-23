@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useReducer, useState } from 'react'
 import { banco } from './dados/banco'
 import { dataLocal } from './dominio/semana'
 import type { Academia, Ajustes, Sessao, Treino, Troca } from './dominio/tipos'
@@ -40,16 +40,18 @@ export function useCarregarDados(): Dados | null | undefined {
   })
 }
 
-/** Relógio que só anda enquanto a tela precisa dele. */
+/**
+ * Relógio que só anda enquanto a tela precisa dele. Lê a hora a cada desenho,
+ * porque um valor guardado apareceria atrasado no começo do descanso.
+ */
 export function useAgora(ativo: boolean): number {
-  const [agora, setAgora] = useState(() => Date.now())
+  const [, redesenhar] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
     if (!ativo) return
-    setAgora(Date.now())
-    const intervalo = setInterval(() => setAgora(Date.now()), 250)
+    const intervalo = setInterval(redesenhar, 250)
     return () => clearInterval(intervalo)
   }, [ativo])
-  return agora
+  return Date.now()
 }
 
 /** Impede a tela de apagar. O sistema solta a trava quando o app sai da frente. */
