@@ -109,6 +109,15 @@ describe('treinos por semana', () => {
       ['2026-12-21', 1],
     ])
   })
+
+  it('começa na semana do primeiro treino', () => {
+    const semanas = (sessoes: Sessao[]) =>
+      treinosPorSemana(sessoes, treinosDeExemplo(), new Date(2026, 11, 23), 12).map((s) => s.inicio)
+    expect(semanas([sessao('a', '2026-12-23')])).toEqual(['2026-12-21'])
+    expect(semanas([sessao('a', '2026-12-10')])).toEqual(['2026-12-07', '2026-12-14', '2026-12-21'])
+    expect(semanas([sessao('a', '2026-01-05')])).toHaveLength(12)
+    expect(semanas([])).toEqual(['2026-12-21'])
+  })
 })
 
 describe('corpo', () => {

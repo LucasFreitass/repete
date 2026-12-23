@@ -156,21 +156,28 @@ export function GraficoSemanas({ semanas }: { semanas: Semana[] }) {
   const base = 8 + maior * (ANILHA.altura + ANILHA.folga)
   const vao = LARGURA / semanas.length
   const x = semanas.map((_, indice) => vao * (indice + 0.5))
+  // Com poucas semanas, a data cabe embaixo da própria coluna.
+  const largas = semanas.length < 5
   const total = semana.sessoes.length
   const titulo = `${total} ${total === 1 ? 'treino' : 'treinos'}`
   const quando =
     escolhida === semanas.length - 1 ? 'Nesta semana' : `Semana de ${diaEMes(semana.inicio)}`
   const nomes = semana.sessoes.map((s) => s.nome).join(', ')
 
+  const leitura = (
+    <p className="leitura">
+      <b>{titulo}</b>
+      <span>
+        {quando}
+        {nomes && `: ${nomes}`}
+      </span>
+    </p>
+  )
+  if (semanas.length < 2) return leitura
+
   return (
     <>
-      <p className="leitura">
-        <b>{titulo}</b>
-        <span>
-          {quando}
-          {nomes && `: ${nomes}`}
-        </span>
-      </p>
+      {leitura}
       <Area
         rotulo="Treinos por semana"
         posicoes={x}
@@ -194,10 +201,10 @@ export function GraficoSemanas({ semanas }: { semanas: Semana[] }) {
           </g>
         ))}
         <line x1="0" x2={LARGURA} y1={base} y2={base} className="grade" />
-        <text x="0" y={base + 18}>
+        <text x={largas ? x[0] : 0} y={base + 18} textAnchor={largas ? 'middle' : 'start'}>
           {diaEMes(semanas[0]?.inicio ?? '')}
         </text>
-        <text x={LARGURA} y={base + 18} textAnchor="end">
+        <text x={largas ? x.at(-1) : LARGURA} y={base + 18} textAnchor={largas ? 'middle' : 'end'}>
           esta semana
         </text>
       </Area>

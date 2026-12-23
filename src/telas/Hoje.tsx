@@ -12,6 +12,9 @@ import {
   diaDaSemana,
   diasLongos,
   feitosNaSemana,
+  type Momento,
+  momentoDoTreino,
+  quandoFez,
   treinoSugerido,
   treinosFixos,
 } from '../dominio/semana'
@@ -51,12 +54,17 @@ function EscolherAcademia({ aoFechar }: { aoFechar: () => void }) {
   )
 }
 
-function legenda(treino: Treino, tipo: string): string {
+const acaoDoTreino: Record<Exclude<Momento, 'feito'>, string> = {
+  hoje: 'Começar treino',
+  repor: 'Repor treino',
+  adiantar: 'Adiantar treino',
+}
+
+function legenda(treino: Treino, momento: Exclude<Momento, 'feito'>): string {
   const resumo = `${treino.itens.length} exercícios, ${treino.minutos} min`
-  if (tipo === 'feito') return 'Feito hoje.'
-  if (tipo === 'reposicao') {
-    return `Ficou faltando ${diasLongos[(treino.diaSemana ?? 1) - 1]}. ${resumo}`
-  }
+  const dia = diasLongos[(treino.diaSemana ?? 1) - 1]
+  if (momento === 'repor') return `Ficou faltando ${dia}. ${resumo}`
+  if (momento === 'adiantar') return `Treino de ${dia}. ${resumo}`
   return resumo
 }
 
@@ -64,10 +72,16 @@ export function Hoje() {
   const { academia, treinos, trocas, sessoes, aberta, ajustes, corpo, ligacao } = useDados()
   const [, navegar] = useLocation()
   const [escolhendo, setEscolhendo] = useState(false)
+  const [tocado, setTocado] = useState<{ treinoId: string; data: string } | null>(null)
   const hoje = useHoje()
 
   const feitos = feitosNaSemana(sessoes, hoje)
-  const { treino, tipo } = treinoSugerido(treinos, feitos, hoje)
+  const fixos = treinosFixos(treinos)
+  // O toque vale só hoje. Amanhã, o app volta sozinho para o treino do dia.
+  const escolhido =
+    tocado?.data === dataLocal(hoje) ? fixos.find((t) => t.id === tocado.treinoId) : undefined
+  const treino = escolhido ?? treinoSugerido(treinos, feitos, hoje)
+  const momento = treino && momentoDoTreino(treino, feitos, hoje)
   const itens = treino ? resolverTreino(treino, academia, trocas) : []
   const mudancas = itens.filter(({ motivo }) => motivo === 'automatica').length
   const jogo = academia.jogos.find((j) => j.diaSemana === diaDaSemana(hoje))
@@ -75,6 +89,7 @@ export function Hoje() {
   const feitosHoje = new Set(
     sessoes.filter((s) => s.fim !== null && s.data === dataLocal(hoje)).map((s) => s.treinoId),
   )
+  const outroFeitoHoje = momento !== 'feito' && fixos.find((t) => feitosHoje.has(t.id))
   const concluidas = sessoes.filter((s) => s.fim !== null)
   const semBackup =
     concluidas.length > 0 &&
@@ -102,7 +117,15 @@ export function Hoje() {
         </button>
         <span>{formatarData(dataLocal(hoje))}</span>
       </header>
-      <BarraSemana treinos={treinosFixos(treinos)} feitos={feitos} hoje={diaDaSemana(hoje)} />
+      <BarraSemana
+        treinos={fixos}
+        feitos={feitos}
+        hoje={diaDaSemana(hoje)}
+        mostrado={treino?.id}
+        aoTocar={({ id }) =>
+          setTocado(id === escolhido?.id ? null : { treinoId: id, data: dataLocal(hoje) })
+        }
+      />
 
       {aberta && (
         <section className="cartao">
@@ -124,10 +147,17 @@ export function Hoje() {
         </section>
       )}
 
-      {treino ? (
+      {treino && momento ? (
         <>
           <h1 className="titulo">{treino.nome}</h1>
-          <p className="legenda">{legenda(treino, tipo)}</p>
+          <p className="legenda">
+            {momento === 'feito'
+              ? `Feito ${quandoFez(treino.id, sessoes, hoje)}.`
+              : legenda(treino, momento)}
+          </p>
+          {outroFeitoHoje && (
+            <p className="legenda">Hoje você já fez {outroFeitoHoje.nome.toLowerCase()}.</p>
+          )}
           {jogo && <p className="legenda">Hoje também tem {jogo.nome.toLowerCase()}.</p>}
           {mudancas > 0 && (
             <p className="legenda">
@@ -137,7 +167,7 @@ export function Hoje() {
               <Link href="/ajustes/trocas">Revisar</Link>
             </p>
           )}
-          {tipo !== 'feito' && treino.aquecimento && (
+          {momento !== 'feito' && treino.aquecimento && (
             <p className="aquecimento">{treino.aquecimento}</p>
           )}
           <ListaExercicios itens={itens} />
@@ -193,10 +223,11 @@ export function Hoje() {
           </button>
         ) : (
           treino &&
-          tipo !== 'feito' &&
+          momento &&
+          momento !== 'feito' &&
           itens.length > 0 && (
             <button type="button" className="botao dia" onClick={() => void comecar(treino)}>
-              {tipo === 'reposicao' ? 'Repor treino' : 'Começar treino'}
+              {acaoDoTreino[momento]}
             </button>
           )
         )}

@@ -78,7 +78,7 @@ export interface Semana {
   sessoes: Sessao[]
 }
 
-/** Treinos por semana, com as semanas vazias. A rotina diária não conta. */
+/** Treinos por semana, desde a do primeiro treino. A rotina diária não conta. */
 export function treinosPorSemana(
   sessoes: Sessao[],
   treinos: Treino[],
@@ -90,13 +90,14 @@ export function treinosPorSemana(
     sessoes.filter((s) => s.fim !== null && !diarios.has(s.treinoId)),
     (s) => inicioDaSemana(lerData(s.data)),
   )
+  const primeira = [...porSemana.keys()].sort()[0] ?? inicioDaSemana(hoje)
   return Array.from({ length: semanas }, (_, indice) => {
     const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
     dia.setDate(dia.getDate() - 7 * (semanas - 1 - indice))
     const inicio = inicioDaSemana(dia)
     const daSemana = porSemana.get(inicio) ?? []
     return { inicio, sessoes: daSemana.sort((a, b) => a.inicio - b.inicio) }
-  })
+  }).filter(({ inicio }) => inicio >= primeira)
 }
 
 export function pontosDoCorpo(registros: RegistroCorporal[], medida: MedidaCorporal): Ponto[] {

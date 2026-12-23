@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
+import { CorrigirExercicio } from '../componentes/CorrigirExercicio'
 import { DetalheExercicio } from '../componentes/DetalheExercicio'
 import { GraficoLinha, GraficoSemanas } from '../componentes/Grafico'
 import { RegistrarCorpo } from '../componentes/RegistrarCorpo'
@@ -22,7 +23,7 @@ import {
   treinosPorSemana,
 } from '../dominio/evolucao'
 import { formatarData, formatarNumero, formatarSeries } from '../dominio/formato'
-import type { Exercicio, MedidaCorporal } from '../dominio/tipos'
+import type { Exercicio, ItemTreino, MedidaCorporal, Sessao } from '../dominio/tipos'
 import { cargaPortatil } from '../dominio/trocas'
 import { useDados, useHoje } from '../ganchos'
 import { LinhaSessao } from './Historico'
@@ -61,6 +62,7 @@ export function Evolucao() {
   if (!series || fotos === undefined) return null
 
   const feitas = sessoes.filter((sessao) => sessao.fim !== null)
+  const semanas = treinosPorSemana(sessoes, treinos, hoje, SEMANAS)
   const exercicios = resumirExercicios(sessoes, series)
   const visiveis = todos ? exercicios : exercicios.slice(0, EXERCICIOS_VISIVEIS)
   const medidas = medidasCorporais
@@ -76,7 +78,10 @@ export function Evolucao() {
         <p className="suave">Conclua um treino para ver aqui sua frequência e suas cargas.</p>
       ) : (
         <>
-          <GraficoSemanas semanas={treinosPorSemana(sessoes, treinos, hoje, SEMANAS)} />
+          <GraficoSemanas semanas={semanas} />
+          {semanas.length === 1 && (
+            <p className="nota">O gráfico aparece a partir da segunda semana.</p>
+          )}
           {feitas.slice(0, 2).map((sessao) => (
             <LinhaSessao key={sessao.id} sessao={sessao} />
           ))}
@@ -164,6 +169,7 @@ export function EvolucaoExercicio({ id }: { id: string }) {
   const [, navegar] = useLocation()
   const [escolhida, setEscolhida] = useState<string | null>(null)
   const [detalhe, setDetalhe] = useState(false)
+  const [corrigindo, setCorrigindo] = useState<{ sessao: Sessao; item: ItemTreino } | null>(null)
   const conhecido = existeExercicio(id)
   const series = useLiveQuery(
     () => (conhecido ? banco.series.where('exercicioId').equals(id).toArray() : []),
@@ -213,22 +219,42 @@ export function EvolucaoExercicio({ id }: { id: string }) {
       {pontos.length === 1 && <p className="nota">O gráfico aparece a partir do segundo treino.</p>}
       <h2 className="secao">Todas as séries</h2>
       <ul className="historico-curto">
-        {pontos.toReversed().map(({ sessao, series: doDia }) => (
-          <li key={sessao.id}>
-            <button type="button" onClick={() => navegar(`/historico/${sessao.id}`)}>
-              <span>
-                {formatarData(sessao.data)}
-                <small>{sessao.academiaNome}</small>
-              </span>
-              <b>{formatarSeries(doDia, exercicio)}</b>
-            </button>
-          </li>
-        ))}
+        {pontos.toReversed().map(({ sessao, series: doDia }) => {
+          const item = sessao.itens.find(({ id: itemId }) => itemId === doDia[0]?.itemId)
+          return (
+            <li key={sessao.id}>
+              <button type="button" onClick={() => navegar(`/historico/${sessao.id}`)}>
+                <span>
+                  {formatarData(sessao.data)}
+                  <small>{sessao.academiaNome}</small>
+                </span>
+                <b>{formatarSeries(doDia, exercicio)}</b>
+              </button>
+              {item && (
+                <button
+                  type="button"
+                  className="texto-botao"
+                  aria-label={`Corrigir ${formatarData(sessao.data)}`}
+                  onClick={() => setCorrigindo({ sessao, item })}
+                >
+                  Corrigir
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
       <button type="button" className="texto-botao" onClick={() => setDetalhe(true)}>
         Como fazer
       </button>
       {detalhe && <DetalheExercicio exercicio={exercicio} aoFechar={() => setDetalhe(false)} />}
+      {corrigindo && (
+        <CorrigirExercicio
+          {...corrigindo}
+          aoCorrigir={(certo) => navegar(`/evolucao/exercicio/${certo.id}`, { replace: true })}
+          aoFechar={() => setCorrigindo(null)}
+        />
+      )}
     </div>
   )
 }

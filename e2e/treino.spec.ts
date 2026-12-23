@@ -1,6 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
 const TERCA = new Date('2026-12-22T07:30:00-03:00')
+const QUARTA = new Date('2026-12-23T07:30:00-03:00')
+const QUINTA = new Date('2026-12-24T07:30:00-03:00')
 const TERCA_SEGUINTE = new Date('2026-12-29T07:30:00-03:00')
 
 const botao = (pagina: Page, nome: string | RegExp) => pagina.getByRole('button', { name: nome })
@@ -216,4 +218,76 @@ test('avisa na tela quando o descanso acaba', async ({ page }) => {
   await expect(botao(page, 'Descanso acabou')).toBeVisible()
   await expect(botao(page, 'Descanso acabou')).toHaveCount(0)
   await expect(botao(page, 'Concluir série 3')).toBeVisible()
+})
+
+test('a anilha escolhe outro treino sem mudar os dias', async ({ page }) => {
+  const titulo = page.getByRole('heading', { level: 1 })
+  await abrir(page, QUARTA)
+  await botao(page, 'Começar com o treino pronto').click()
+  await expect(titulo).toHaveText('Pernas')
+
+  // Tocar de novo na mesma anilha volta ao treino do dia.
+  await botao(page, /^terça/).click()
+  await expect(titulo).toHaveText('Ombros, braços e core')
+  await expect(page.getByText('Ficou faltando terça.')).toBeVisible()
+  await botao(page, /^terça/).click()
+  await expect(titulo).toHaveText('Pernas')
+
+  await botao(page, /^terça/).click()
+  await botao(page, 'Repor treino').click()
+  await preencherCarga(page, '30')
+  await concluir(page, 1)
+  await botao(page, '1 de 7').click()
+  await botao(page, 'Finalizar agora').click()
+  await page.getByRole('link', { name: 'Voltar ao início' }).click()
+  await expect(titulo).toHaveText('Pernas')
+  await expect(page.getByText('Hoje você já fez ombros, braços e core.')).toBeVisible()
+  await expect(botao(page, /^terça.*concluído/)).toBeVisible()
+
+  // Uma escolha esquecida na tela não passa para o dia seguinte.
+  await botao(page, /^sexta/).click()
+  await expect(botao(page, 'Adiantar treino')).toBeVisible()
+  await page.clock.setSystemTime(QUINTA)
+  await page.clock.runFor(61_000)
+  await expect(titulo).toHaveText('Costas e peito')
+  await expect(botao(page, 'Começar treino')).toBeVisible()
+})
+
+test('mostra em que dia o treino foi adiantado', async ({ page }) => {
+  await abrir(page, QUARTA)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, /^quinta/).click()
+  await botao(page, 'Adiantar treino').click()
+  await preencherCarga(page, '30')
+  await concluir(page, 1)
+  await botao(page, /^1 de/).click()
+  await botao(page, 'Finalizar agora').click()
+  await page.getByRole('link', { name: 'Voltar ao início' }).click()
+
+  await page.clock.setSystemTime(QUINTA)
+  await page.clock.runFor(61_000)
+  await expect(page.getByText('Feito na quarta.')).toBeVisible()
+  await expect(botao(page, 'Começar treino')).toHaveCount(0)
+})
+
+test('corrige o exercício pela tela dele', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await botao(page, 'Academia principal').click()
+  await botao(page, 'Praia').click()
+  await botao(page, 'Começar treino').click()
+  await preencherCarga(page, '40')
+  await concluir(page, 1)
+  await botao(page, '1 de 7').click()
+  await botao(page, 'Finalizar agora').click()
+  await page.getByRole('link', { name: 'Voltar ao início' }).click()
+  await page.getByRole('link', { name: 'Evolução' }).click()
+  await expect(page.getByText('O gráfico aparece a partir da segunda semana.')).toBeVisible()
+
+  await page.getByRole('link', { name: /Desenvolvimento com halteres/ }).click()
+  await botao(page, /^Corrigir/).click()
+  await botao(page, /Do seu plano/).click()
+  await botao(page, /^Tem$/).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Desenvolvimento na máquina')
+  await expect(page.getByRole('listitem').getByText('40 kg × 10')).toBeVisible()
 })

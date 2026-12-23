@@ -24,6 +24,8 @@ Cada item traz o que foi escolhido, o motivo e o custo da escolha.
 
 **Motivo:** o histórico guarda o que foi feito de fato. Editar ou trocar um exercício do plano não altera treinos antigos.
 
+O mesmo vale para os dias. Fazer na quarta o treino de terça conta para a terça, e na quinta o app mostra o treino de quinta.
+
 Se o exercício feito foi outro, dá para corrigir no próprio histórico. As séries acompanham a correção, para a carga de uma máquina não virar sugestão nos halteres.
 
 ## 4. A troca de academia é uma camada sobre o plano

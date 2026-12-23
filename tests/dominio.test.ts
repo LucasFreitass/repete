@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { academiasDeExemplo, treinosDeExemplo } from '../src/dados/exemplo'
 import { buscarExercicio, catalogo, existeExercicio } from '../src/dominio/catalogo'
 import { preencher, proximoItem, sugerirCarga, volume } from '../src/dominio/progressao'
-import { dataLocal, feitosNaSemana, inicioDaSemana, treinoSugerido } from '../src/dominio/semana'
+import {
+  dataLocal,
+  feitosNaSemana,
+  inicioDaSemana,
+  momentoDoTreino,
+  quandoFez,
+  treinoSugerido,
+} from '../src/dominio/semana'
 import type { Academia, ItemTreino, Sessao, Treino } from '../src/dominio/tipos'
 import { cargaPortatil, opcoesDeTroca, resolverTreino } from '../src/dominio/trocas'
 
@@ -193,24 +200,40 @@ describe('semana', () => {
     expect(feitosNaSemana(sessoes, terca)).toEqual(new Set(['superior-1']))
   })
 
-  it('sugere o treino do dia', () => {
-    expect(treinoSugerido(treinos, new Set(), terca)).toMatchObject({
-      tipo: 'hoje',
-      treino: { id: 'ombros' },
-    })
-    expect(treinoSugerido(treinos, new Set(['ombros']), terca).tipo).toBe('feito')
+  it('sugere o treino do dia, mesmo depois de feito', () => {
+    expect(treinoSugerido(treinos, new Set(), terca)?.id).toBe('ombros')
+    expect(treinoSugerido(treinos, new Set(['ombros']), terca)?.id).toBe('ombros')
   })
 
   it('no sábado, repõe pernas antes dos outros', () => {
     const feitos = new Set(['ombros', 'leve'])
-    expect(treinoSugerido(treinos, feitos, sabado)).toMatchObject({
-      tipo: 'reposicao',
-      treino: { id: 'pernas' },
-    })
-    expect(treinoSugerido(treinos, new Set([...feitos, 'pernas']), sabado).treino?.id).toBe(
-      'superior-1',
-    )
-    const todos = new Set(treinos.map((t) => t.id))
-    expect(treinoSugerido(treinos, todos, sabado).tipo).toBe('descanso')
+    expect(treinoSugerido(treinos, feitos, sabado)?.id).toBe('pernas')
+    expect(treinoSugerido(treinos, new Set([...feitos, 'pernas']), sabado)?.id).toBe('superior-1')
+    expect(treinoSugerido(treinos, new Set(treinos.map((t) => t.id)), sabado)).toBeNull()
+  })
+
+  it('fazer em outro dia não muda o plano', () => {
+    const quarta = new Date(2026, 11, 23, 8)
+    const quinta = new Date(2026, 11, 24, 8)
+    expect(momentoDoTreino(treino('ombros'), new Set(), quarta)).toBe('repor')
+    expect(momentoDoTreino(treino('pernas'), new Set(), quarta)).toBe('hoje')
+    expect(momentoDoTreino(treino('superior-2'), new Set(), quarta)).toBe('adiantar')
+
+    // Na quarta fez o de terça. Na quinta, o app mostra o de quinta.
+    const feitos = feitosNaSemana([sessao('ombros', '2026-12-23')], quinta)
+    expect(treinoSugerido(treinos, feitos, quinta)?.id).toBe('superior-2')
+    expect(momentoDoTreino(treino('superior-2'), feitos, quinta)).toBe('hoje')
+  })
+
+  it('diz em que dia o treino foi feito', () => {
+    const quinta = new Date(2026, 11, 24, 8)
+    const sessoes = [
+      sessao('superior-2', '2026-12-23'),
+      sessao('ombros', '2026-12-24'),
+      sessao('pernas', '2026-12-16'),
+    ]
+    expect(quandoFez('superior-2', sessoes, quinta)).toBe('na quarta')
+    expect(quandoFez('ombros', sessoes, quinta)).toBe('hoje')
+    expect(quandoFez('pernas', sessoes, quinta)).toBeNull()
   })
 })

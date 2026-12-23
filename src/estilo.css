@@ -386,6 +386,18 @@ button:disabled {
   height: auto;
   margin-top: 8px;
 }
+.barra-toque {
+  position: relative;
+}
+.barra-toque button {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px;
+}
+.barra-marca {
+  fill: var(--dia);
+}
 .barra-aco {
   fill: #8b9097;
 }
@@ -1238,6 +1250,11 @@ textarea.campo {
   min-height: 50px;
   padding: 10px 0;
   text-align: left;
+}
+.historico-curto .texto-botao {
+  flex: none;
+  align-items: flex-start;
+  width: auto;
 }
 
 .abas-internas {

@@ -1,12 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
+import { CorrigirExercicio } from '../componentes/CorrigirExercicio'
 import { EditarSerie } from '../componentes/EditarSerie'
-import { EscolherExercicio } from '../componentes/EscolherExercicio'
 import { Confirmar } from '../componentes/Folha'
 import { banco } from '../dados/banco'
-import { apagarSessao, corrigirExercicio } from '../dados/sessao'
-import { buscarExercicio, equipamentos } from '../dominio/catalogo'
+import { apagarSessao } from '../dados/sessao'
+import { buscarExercicio } from '../dominio/catalogo'
 import { formatarData, formatarSerie } from '../dominio/formato'
 import type { ItemTreino, Serie, Sessao } from '../dominio/tipos'
 import { useDados } from '../ganchos'
@@ -71,7 +71,7 @@ export function Historico() {
 }
 
 export function HistoricoSessao({ id }: { id: string }) {
-  const { sessoes, academias, academia, treinos } = useDados()
+  const { sessoes } = useDados()
   const [corrigindo, setCorrigindo] = useState<ItemTreino | null>(null)
   const [, navegar] = useLocation()
   const [editando, setEditando] = useState<{ serie: Serie; item: ItemTreino } | null>(null)
@@ -81,13 +81,6 @@ export function HistoricoSessao({ id }: { id: string }) {
 
   if (!sessao) return <Redirect to="/historico" replace />
   if (!series) return null
-
-  const doPlano = ({ id: itemId }: ItemTreino) => {
-    const item = treinos
-      .find((treino) => treino.id === sessao.treinoId)
-      ?.itens.find((planejado) => planejado.id === itemId)
-    return item && buscarExercicio(item.exercicioId)
-  }
 
   return (
     <div className={`tela cor-${sessao.cor}`}>
@@ -149,21 +142,7 @@ export function HistoricoSessao({ id }: { id: string }) {
         />
       )}
       {corrigindo && (
-        <EscolherExercicio
-          titulo="Qual você fez?"
-          // Se a academia foi apagada, não há aparelhos para confirmar.
-          academia={
-            academias.find((a) => a.id === sessao.academiaId) ?? { ...academia, equipamentos }
-          }
-          atual={buscarExercicio(corrigindo.exercicioId)}
-          original={doPlano(corrigindo)}
-          aceitar={({ medida }) => medida === buscarExercicio(corrigindo.exercicioId).medida}
-          aoEscolher={async (escolhido) => {
-            setCorrigindo(null)
-            await corrigirExercicio(id, corrigindo.id, escolhido.id)
-          }}
-          aoFechar={() => setCorrigindo(null)}
-        />
+        <CorrigirExercicio sessao={sessao} item={corrigindo} aoFechar={() => setCorrigindo(null)} />
       )}
       {apagando && (
         <Confirmar

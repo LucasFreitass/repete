@@ -38,7 +38,7 @@ O Repete resolve esses três pontos, nessa ordem de prioridade.
 
 ## Visual
 
-A semana é uma barra. Cada treino concluído coloca uma anilha, com as cores usadas no levantamento de peso.
+A semana é uma barra. Cada treino concluído coloca uma anilha, com as cores usadas no levantamento de peso. Tocar em uma anilha abre o treino daquele dia, para repor ou adiantar sem mudar o plano.
 
 O ponto de partida foi um [protótipo interativo](docs/prototipo/index.html), que abre direto no navegador. Os dados são fictícios.
 
