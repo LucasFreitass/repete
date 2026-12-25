@@ -1,15 +1,15 @@
 import { expect, type Page, test } from '@playwright/test'
+import { botao, comecar } from './apoio'
 
 const QUARTA = new Date('2026-12-23T07:30:00-03:00')
 
-const botao = (pagina: Page, nome: string | RegExp) => pagina.getByRole('button', { name: nome })
 const titulo = (pagina: Page) => pagina.getByRole('heading', { level: 1 })
 const linha = (pagina: Page, nome: string) => pagina.getByRole('listitem').filter({ hasText: nome })
 
 async function entrarNaConta(pagina: Page, email: string) {
   await pagina.clock.install({ time: QUARTA })
   await pagina.goto('/')
-  await botao(pagina, 'Começar com o treino pronto').click()
+  await comecar(pagina)
   await expect(botao(pagina, 'Pedir um ajuste')).toBeHidden()
   await pagina.getByRole('link', { name: 'Ajustes' }).click()
   await botao(pagina, 'Ligar backup').click()

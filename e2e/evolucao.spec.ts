@@ -1,10 +1,10 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
+import { botao, comecar } from './apoio'
 
 const TERCA = new Date('2026-12-22T07:30:00-03:00')
 const TERCA_SEGUINTE = new Date('2026-12-29T07:30:00-03:00')
 const SENHA = 'senha-de-teste'
 
-const botao = (pagina: Page, nome: string | RegExp) => pagina.getByRole('button', { name: nome })
 const aba = (pagina: Page, nome: string) => pagina.getByRole('link', { name: nome, exact: true })
 
 async function novoAparelho(browser: Browser, data = TERCA): Promise<Page> {
@@ -42,7 +42,7 @@ async function entrar(pagina: Page, email: string, senha = SENHA) {
 test('o backup envia sozinho e devolve tudo em outro aparelho', async ({ browser }, info) => {
   const email = `backup-${info.project.name}-${info.retry}@exemplo.com`
   const antigo = await novoAparelho(browser)
-  await botao(antigo, 'Começar com o treino pronto').click()
+  await comecar(antigo)
   await treinar(antigo, '30')
 
   await aba(antigo, 'Ajustes').click()
@@ -75,7 +75,7 @@ test('o backup envia sozinho e devolve tudo em outro aparelho', async ({ browser
 test('pergunta qual histórico usar quando os dois lados têm treinos', async ({ browser }, info) => {
   const email = `conflito-${info.project.name}-${info.retry}@exemplo.com`
   const primeiro = await novoAparelho(browser)
-  await botao(primeiro, 'Começar com o treino pronto').click()
+  await comecar(primeiro)
   await treinar(primeiro, '30')
   await aba(primeiro, 'Ajustes').click()
   await botao(primeiro, 'Ligar backup').click()
@@ -83,7 +83,7 @@ test('pergunta qual histórico usar quando os dois lados têm treinos', async ({
   await expect(primeiro.getByText('Em dia. Último envio')).toBeVisible()
 
   const segundo = await novoAparelho(browser)
-  await botao(segundo, 'Começar com o treino pronto').click()
+  await comecar(segundo)
   await aba(segundo, 'Ajustes').click()
   await botao(segundo, 'Ligar backup').click()
   await entrar(segundo, email)
@@ -99,7 +99,7 @@ test('pergunta qual histórico usar quando os dois lados têm treinos', async ({
 test('mostra a carga subindo de uma semana para a outra', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await page.goto('/')
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await treinar(page, '30')
   await page.clock.setSystemTime(TERCA_SEGUINTE)
   await page.reload()
@@ -117,7 +117,7 @@ test('mostra a carga subindo de uma semana para a outra', async ({ page }) => {
 test('corrige um registro de peso e apaga o dia vazio', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await page.goto('/')
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await aba(page, 'Evolução').click()
   await botao(page, 'Registrar peso e medidas').click()
   await page.getByLabel('Peso, em kg').fill('824')
@@ -136,7 +136,7 @@ test('corrige um registro de peso e apaga o dia vazio', async ({ page }) => {
 test('compara duas fotos sem enviar nada', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await page.goto('/')
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   const externos: string[] = []
   page.on('request', (pedido) => {
     if (!/^(http:\/\/localhost:4180|blob:|data:)/.test(pedido.url())) externos.push(pedido.url())

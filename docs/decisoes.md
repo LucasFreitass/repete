@@ -86,3 +86,16 @@ O SQL do backup roda nos testes em um Postgres de verdade, em memória. Eles con
 - O que a pessoa testar continua lá no mesmo dia. No dia seguinte, tudo volta ao começo.
 
 **Descartado:** uma conta de teste compartilhada. Ela exigiria senha pública, e um visitante veria o que o outro mudou.
+
+## 11. O plano novo vem da IA que a pessoa já usa
+
+**Motivo:** chamar a IA pelo app exige uma chave paga ou uma conta em um servidor meu. Muita gente já conversa com o Claude ou o ChatGPT. O app escreve o pedido, a pessoa cola lá e traz a resposta, sem custo para o app e sem cadastro.
+
+- O pedido leva só os exercícios que a academia permite e o formato da resposta. Quem envia é a pessoa, depois de poder ler o texto.
+- A resposta é tratada como texto de origem desconhecida: o app só aceita exercícios do catálogo, corrige números fora do limite e mostra o que ficou de fora.
+- A conversa fica guardada no aparelho, porque o iPhone pode fechar o app enquanto a pessoa está na outra tela.
+- Ao trocar de plano, o anterior fica guardado com as trocas de cada academia. Voltar é um toque, e o histórico não muda.
+
+**Custo:** são mais passos do que um botão, e a resposta pode vir fora do formato. Por isso a leitura aceita os desvios comuns e, quando não dá, diz o que aconteceu e o que fazer.
+
+**Descartado por enquanto:** guardar a chave de API de cada pessoa no aparelho. É mais uma coisa para configurar e proteger, e ainda não há quem precise.

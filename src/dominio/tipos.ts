@@ -153,10 +153,18 @@ export interface Orientacao {
   texto: string
 }
 
+/** As trocas vão junto porque apontam para os itens deste plano. */
+export interface PlanoGuardado {
+  treinos: Treino[]
+  trocas: Troca[]
+}
+
 export interface Ajustes {
   id: 'ajustes'
   academiaAtual: string
   cuidarLombar: boolean
   orientacoes: Orientacao[]
   ultimaExportacao: number | null
+  /** O plano que foi trocado por outro, para a pessoa poder voltar. */
+  planoAnterior?: PlanoGuardado
 }

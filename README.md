@@ -35,6 +35,8 @@ O Repete resolve esses três pontos, nessa ordem de prioridade.
 | Evolução | Gráficos de frequência, cargas, peso e medidas, e comparação de fotos. | 2 |
 | Backup | Envia sozinho cada mudança e devolve tudo em um aparelho novo. As fotos nunca saem do celular. | 2 |
 | Ajuste por texto | "Só tenho halteres hoje" vira uma proposta de treino, que só vale depois de confirmada. | 3 |
+| Começo sem conta | Escolha um ABC, um plano de 5 dias ou monte do zero. Os treinos se adaptam aos aparelhos que você marcar. | 4 |
+| Plano com a IA que você já usa | O app copia o pedido, você cola no Claude ou no ChatGPT e traz a resposta. Dá para ajustar antes de aprovar e voltar ao plano anterior. | 4 |
 
 ## Visual
 
@@ -56,7 +58,7 @@ flowchart LR
   Fn -- proposta validada --> UI
 ```
 
-O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A IA só entra quando a pessoa pede um ajuste, e o app funciona inteiro sem ela.
+O aparelho é a fonte principal dos dados. A nuvem serve para backup, então a falta de sinal nunca impede um treino. A IA só entra quando a pessoa pede um ajuste, e o app funciona inteiro sem ela. Para montar um plano novo, o app nem chama a IA: a conversa acontece no aplicativo que a pessoa já usa.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -116,6 +118,7 @@ O app também funciona sem IA. Ela usa a conta do backup para saber quem pode pe
 - [x] **Fase 3:** ajuste do treino por texto, testado com uma IA simulada
 - [ ] IA de verdade ligada no app publicado (desligada por enquanto)
 - [ ] Exemplo do ajuste por texto na demonstração
+- [x] **Fase 4:** começo para qualquer pessoa e plano montado com a IA que ela já usa, testado com respostas simuladas
 
 ## Privacidade
 

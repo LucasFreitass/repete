@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
+import { botao, comecar } from './apoio'
 
 const TERCA = new Date('2026-12-22T07:30:00-03:00')
 
-const botao = (pagina: Page, nome: string | RegExp) => pagina.getByRole('button', { name: nome })
 const link = (pagina: Page, nome: string | RegExp) => pagina.getByRole('link', { name: nome })
 const titulo = (pagina: Page) => pagina.getByRole('heading', { level: 1 })
 
@@ -13,7 +13,7 @@ test('mostra dados fictícios, sem conta e sem backup', async ({ page }) => {
   })
   await page.clock.install({ time: TERCA })
   await page.goto('/')
-  await link(page, 'Ver um exemplo').click()
+  await link(page, 'Ver exemplo').click()
   await expect(page.getByText('Demonstração com dados fictícios')).toBeVisible()
   await expect(titulo(page)).toHaveText('Ombros, braços e core')
 
@@ -32,7 +32,7 @@ test('mostra dados fictícios, sem conta e sem backup', async ({ page }) => {
 test('não encosta nos dados de quem já usa o app', async ({ page }) => {
   await page.clock.install({ time: TERCA })
   await page.goto('/')
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, 'Começar treino').click()
   await page.getByLabel('kg', { exact: true }).fill('33')
   await page.getByLabel('kg', { exact: true }).press('Enter')

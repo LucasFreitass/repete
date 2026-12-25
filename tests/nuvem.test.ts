@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto'
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { gerarBackup } from '../src/dados/backup'
-import { Banco, comecarComExemplo } from '../src/dados/banco'
+import { Banco, comecarCom } from '../src/dados/banco'
+import { academiasDeExemplo, treinosDeExemplo } from '../src/dados/exemplo'
 import { apagarSessao, concluirSerie, finalizarSessao, iniciarSessao } from '../src/dados/sessao'
 import {
   ligarComEsteAparelho,
@@ -31,7 +32,7 @@ beforeEach(async () => {
   nuvem = nuvemDe(pg, pessoa)
   db = new Banco(`celular-${contador}`)
   novo = new Banco(`novo-${contador}`)
-  await comecarComExemplo(db)
+  await comecarCom(academiasDeExemplo(), treinosDeExemplo(), db)
 })
 afterEach(async () => {
   await db.delete()

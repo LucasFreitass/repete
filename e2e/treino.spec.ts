@@ -1,11 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
+import { botao, comecar, criarPraia } from './apoio'
 
 const TERCA = new Date('2026-12-22T07:30:00-03:00')
 const QUARTA = new Date('2026-12-23T07:30:00-03:00')
 const QUINTA = new Date('2026-12-24T07:30:00-03:00')
 const TERCA_SEGUINTE = new Date('2026-12-29T07:30:00-03:00')
-
-const botao = (pagina: Page, nome: string | RegExp) => pagina.getByRole('button', { name: nome })
 
 async function abrir(pagina: Page, data = TERCA) {
   await pagina.clock.install({ time: data })
@@ -27,7 +26,7 @@ async function preencherCarga(pagina: Page, carga: string) {
 
 test('registra o treino sem internet e guarda tudo ao fechar', async ({ page, context }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -73,7 +72,8 @@ test('registra o treino sem internet e guarda tudo ao fechar', async ({ page, co
 
 test('troca de academia muda só o necessário e volta ao plano', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
+  await criarPraia(page)
   await expect(botao(page, /^Desenvolvimento na máquina/)).toBeVisible()
 
   await botao(page, 'Academia principal').click()
@@ -95,7 +95,7 @@ test('leva os dados para outro aparelho por arquivo', async ({ page, browser }) 
     Object.defineProperty(navigator, 'canShare', { value: undefined })
   })
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, 'Começar treino').click()
   await preencherCarga(page, '30')
   await concluir(page, 1)
@@ -117,7 +117,7 @@ test('leva os dados para outro aparelho por arquivo', async ({ page, browser }) 
 
 test('edita o plano e avisa quando o exercício exige da lombar', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await page.getByRole('link', { name: 'Ajustes' }).click()
   await page.getByRole('checkbox', { name: /Cuidar da lombar/ }).check()
 
@@ -136,7 +136,7 @@ test('edita o plano e avisa quando o exercício exige da lombar', async ({ page 
 
 test('troca o exercício no plano e escolhe se conta por lado', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await page.getByRole('link', { name: 'Semana' }).click()
   await page.getByRole('link', { name: /Costas e peito/ }).click()
   const pallof = page.getByRole('listitem').filter({ hasText: 'Pallof press' })
@@ -164,7 +164,7 @@ test('troca o exercício no plano e escolhe se conta por lado', async ({ page })
 
 test('sugere subir a carga e respeita o que foi digitado', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, 'Começar treino').click()
   for (const serie of [1, 2, 3]) {
     await page.getByLabel('kg', { exact: true }).fill('40')
@@ -186,7 +186,8 @@ test('sugere subir a carga e respeita o que foi digitado', async ({ page }) => {
 
 test('confirma um aparelho sem sair do treino', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
+  await criarPraia(page)
   await botao(page, 'Academia principal').click()
   await botao(page, 'Praia').click()
   await botao(page, 'Começar treino').click()
@@ -206,7 +207,8 @@ test('confirma um aparelho sem sair do treino', async ({ page }) => {
 
 test('corrige no histórico o exercício que foi feito', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
+  await criarPraia(page)
   await botao(page, 'Academia principal').click()
   await botao(page, 'Praia').click()
   await botao(page, 'Começar treino').click()
@@ -227,7 +229,7 @@ test('corrige no histórico o exercício que foi feito', async ({ page }) => {
 
 test('avisa na tela quando o descanso acaba', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, 'Começar treino').click()
   await botao(page, 'Concluir série 1').click()
   await expect(botao(page, /^Descanso/)).toBeVisible()
@@ -251,7 +253,7 @@ test('avisa na tela quando o descanso acaba', async ({ page }) => {
 test('a anilha escolhe outro treino sem mudar os dias', async ({ page }) => {
   const titulo = page.getByRole('heading', { level: 1 })
   await abrir(page, QUARTA)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await expect(titulo).toHaveText('Pernas')
 
   // Tocar de novo na mesma anilha volta ao treino do dia.
@@ -283,7 +285,7 @@ test('a anilha escolhe outro treino sem mudar os dias', async ({ page }) => {
 
 test('mostra em que dia o treino foi adiantado', async ({ page }) => {
   await abrir(page, QUARTA)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, /^quinta/).click()
   await botao(page, 'Adiantar treino').click()
   await preencherCarga(page, '30')
@@ -300,7 +302,8 @@ test('mostra em que dia o treino foi adiantado', async ({ page }) => {
 
 test('corrige o exercício pela tela dele', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
+  await criarPraia(page)
   await botao(page, 'Academia principal').click()
   await botao(page, 'Praia').click()
   await botao(page, 'Começar treino').click()
@@ -322,7 +325,7 @@ test('corrige o exercício pela tela dele', async ({ page }) => {
 
 test('explica como anotar a carga e conta os dois halteres no total', async ({ page }) => {
   await abrir(page)
-  await botao(page, 'Começar com o treino pronto').click()
+  await comecar(page)
   await botao(page, 'Começar treino').click()
   await expect(page.getByText('Se usar anilhas, some os dois lados.')).toBeVisible()
 

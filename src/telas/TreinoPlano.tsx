@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, Redirect, useLocation } from 'wouter'
+import { Link, useLocation } from 'wouter'
+import { Ausente } from '../componentes/Ausente'
 import { Chave } from '../componentes/Chave'
 import { EscolherExercicio } from '../componentes/EscolherExercicio'
 import { Confirmar } from '../componentes/Folha'
@@ -28,9 +29,13 @@ const nomeDaCor: Record<Cor, string> = {
 export function TreinoPlano({ id }: { id: string }) {
   const { treinos } = useDados()
   const treino = treinos.find((t) => t.id === id)
-  const [editando, setEditando] = useState(() => treino?.itens.length === 0)
+  if (!treino) return <Ausente voltarPara="/semana" />
+  return <VerOuEditar treino={treino} />
+}
 
-  if (!treino) return <Redirect to="/semana" replace />
+/** Um treino vazio já abre na edição. */
+function VerOuEditar({ treino }: { treino: Treino }) {
+  const [editando, setEditando] = useState(treino.itens.length === 0)
   if (editando) return <Editor treino={treino} aoFechar={() => setEditando(false)} />
   return <Visao treino={treino} aoEditar={() => setEditando(true)} />
 }

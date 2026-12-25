@@ -9,7 +9,7 @@ import type {
   Treino,
   Troca,
 } from '../dominio/tipos'
-import { academiasDeExemplo, ajustesDeExemplo, treinosDeExemplo } from './exemplo'
+import { ajustesDeExemplo } from './exemplo'
 import { emDemonstracao } from './modo'
 
 /** O que a nuvem já recebeu, para enviar só as diferenças. */
@@ -67,10 +67,15 @@ export function novoId(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export async function comecarComExemplo(db = banco): Promise<void> {
+/** Prepara o app no primeiro acesso. A primeira academia fica como a atual. */
+export async function comecarCom(
+  academias: [Academia, ...Academia[]],
+  treinos: Treino[],
+  db = banco,
+): Promise<void> {
   await db.transaction('rw', db.academias, db.treinos, db.ajustes, async () => {
-    await db.academias.bulkPut(academiasDeExemplo())
-    await db.treinos.bulkPut(treinosDeExemplo())
-    await db.ajustes.put(ajustesDeExemplo())
+    await db.academias.bulkPut(academias)
+    await db.treinos.bulkPut(treinos)
+    await db.ajustes.put({ ...ajustesDeExemplo(), academiaAtual: academias[0].id })
   })
 }

@@ -12,6 +12,7 @@ import { Fim } from './telas/Fim'
 import { Fotos } from './telas/Fotos'
 import { Historico, HistoricoSessao } from './telas/Historico'
 import { Hoje } from './telas/Hoje'
+import { MontarPlano } from './telas/MontarPlano'
 import { PrimeiraVez } from './telas/PrimeiraVez'
 import { Semana } from './telas/Semana'
 import { TreinoAtivo } from './telas/TreinoAtivo'
@@ -88,7 +89,7 @@ function Telas() {
   if (dados === undefined) return null
   if (dados === null) return <PrimeiraVez />
 
-  const semAbas = local === '/treino' || local.startsWith('/fim/')
+  const semAbas = local === '/treino' || local === '/semana/montar' || local.startsWith('/fim/')
   return (
     <ContextoDados value={dados}>
       <main className="rolagem" ref={rolagem}>
@@ -97,6 +98,7 @@ function Telas() {
           <Route path="/treino" component={TreinoAtivo} />
           <Route path="/fim/:id">{({ id }) => <Fim id={id} />}</Route>
           <Route path="/semana" component={Semana} />
+          <Route path="/semana/montar" component={MontarPlano} />
           <Route path="/semana/:id">{({ id }) => <TreinoPlano key={id} id={id} />}</Route>
           <Route path="/evolucao" component={Evolucao} />
           <Route path="/evolucao/exercicio/:id">

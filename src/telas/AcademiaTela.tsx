@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, Redirect, useLocation } from 'wouter'
+import { Link, useLocation } from 'wouter'
+import { Ausente } from '../componentes/Ausente'
 import { Chave } from '../componentes/Chave'
 import { Confirmar } from '../componentes/Folha'
 import { apagarAcademia, mudarAcademia } from '../dados/plano'
@@ -11,7 +12,7 @@ import { useDados } from '../ganchos'
 export function AcademiaTela({ id }: { id: string }) {
   const { academias } = useDados()
   const academia = academias.find((a) => a.id === id)
-  if (!academia) return <Redirect to="/ajustes" replace />
+  if (!academia) return <Ausente voltarPara="/ajustes" />
   return <Formulario academia={academia} unica={academias.length === 1} />
 }
 

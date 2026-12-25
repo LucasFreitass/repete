@@ -11,52 +11,17 @@ import {
   estimarMinutos,
   itensAtuais,
   LIMITE_DO_TEXTO,
-  type Mudanca,
   type Proposta,
   treinoAjustado,
 } from '../dominio/ajuste'
-import { nomeEquipamento } from '../dominio/catalogo'
 import type { Treino } from '../dominio/tipos'
 import type { ItemResolvido } from '../dominio/trocas'
 import { useDados } from '../ganchos'
 import { prepararSom } from '../som'
 import { Folha } from './Folha'
+import { ListaDeMudancas } from './ListaDeMudancas'
 
 const EXEMPLOS = ['Só tenho halteres hoje', 'Tenho só 30 minutos', 'Estou sem energia, quero leve']
-
-const rotulo: Record<Mudanca['tipo'], string | null> = {
-  entra: 'Entra',
-  sai: 'Sai',
-  muda: null,
-  igual: null,
-}
-
-function AntesEDepois({ mudancas }: { mudancas: Mudanca[] }) {
-  const { academia } = useDados()
-  return (
-    <ul className="lista parada proposta">
-      {mudancas.map(({ exercicio, tipo, alvo, antes }) => {
-        const falta = exercicio.equipamentos.filter((e) => !academia.equipamentos.includes(e))
-        const notas = [
-          rotulo[tipo],
-          ...antes,
-          tipo !== 'sai' &&
-            falta.length > 0 &&
-            `${academia.nome} não tem ${falta.map((e) => nomeEquipamento[e].toLowerCase()).join(' e ')}`,
-        ].filter((nota) => nota)
-        return (
-          <li key={exercicio.id} className={tipo}>
-            <span>
-              {exercicio.nome}
-              {notas.length > 0 && <small>{notas.join(', ')}</small>}
-            </span>
-            <b>{alvo}</b>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
 
 interface Props {
   treino: Treino
@@ -117,7 +82,7 @@ function PedirAjuste({ treino, itens, aoFechar }: Props) {
         {mudou && (
           <>
             <p className="suave">Leva cerca de {estimarMinutos(proposta.itens)} min.</p>
-            <AntesEDepois mudancas={mudancas} />
+            <ListaDeMudancas mudancas={mudancas} />
             <button
               type="button"
               className="botao claro"

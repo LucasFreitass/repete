@@ -174,6 +174,11 @@ export function Hoje() {
           {momento !== 'feito' && <BotaoDeAjuste key={treino.id} treino={treino} itens={itens} />}
           <ListaExercicios itens={itens} />
         </>
+      ) : treinos.length === 0 ? (
+        <>
+          <h1 className="titulo">Monte seu treino</h1>
+          <p className="legenda">Seu plano ainda está vazio.</p>
+        </>
       ) : (
         <>
           <h1 className="titulo">Dia de descanso</h1>
@@ -212,6 +217,11 @@ export function Hoje() {
       )}
 
       <div className="acao">
+        {treinos.length === 0 && (
+          <Link href="/semana" className="botao dia">
+            Criar meu plano
+          </Link>
+        )}
         {aberta ? (
           <button
             type="button"

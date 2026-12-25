@@ -1,5 +1,6 @@
 import { buscarExercicio } from '../dominio/catalogo'
-import type { Academia, Ajustes, Cor, ItemTreino, Treino } from '../dominio/tipos'
+import { montarTreinos, type PlanoProposto } from '../dominio/plano'
+import type { Academia, Ajustes, Cor, ItemTreino, PlanoGuardado, Treino } from '../dominio/tipos'
 import { disponivel } from '../dominio/trocas'
 import { banco, novoId } from './banco'
 
@@ -18,6 +19,45 @@ export async function salvarTreino(treino: Treino, db = banco): Promise<void> {
     await db.trocas.filter((troca) => mudaram.has(troca.itemId)).delete()
     await db.treinos.put(treino)
   })
+}
+
+/**
+ * Troca o plano inteiro e guarda o que estava valendo. O histórico não muda,
+ * porque cada treino feito tem a própria cópia dos exercícios.
+ */
+export async function trocarPlano(novo: PlanoGuardado, db = banco): Promise<void> {
+  await db.transaction('rw', db.treinos, db.trocas, db.ajustes, async () => {
+    const [treinos, trocas] = await Promise.all([db.treinos.toArray(), db.trocas.toArray()])
+    await Promise.all([db.treinos.clear(), db.trocas.clear()])
+    await db.treinos.bulkAdd(novo.treinos)
+    await db.trocas.bulkAdd(novo.trocas)
+    if (treinos.length > 0) {
+      await db.ajustes.update('ajustes', { planoAnterior: { treinos, trocas } })
+    }
+  })
+}
+
+/** A IA só monta os dias da semana. O que é de todos os dias continua no plano. */
+export async function usarProposta(proposta: PlanoProposto, db = banco): Promise<void> {
+  const novos = montarTreinos(proposta, novoId)
+  const diarios = await db.treinos.filter(({ diaSemana }) => diaSemana === null).toArray()
+  const itens = new Set(diarios.flatMap((treino) => treino.itens.map(({ id }) => id)))
+  await trocarPlano(
+    {
+      treinos: [
+        ...novos,
+        ...diarios.map((treino, indice) => ({ ...treino, ordem: novos.length + indice + 1 })),
+      ],
+      trocas: await db.trocas.filter(({ itemId }) => itens.has(itemId)).toArray(),
+    },
+    db,
+  )
+}
+
+/** Os dois planos trocam de lugar, então dá para ir e voltar. */
+export async function voltarAoPlanoAnterior(db = banco): Promise<void> {
+  const ajustes = await db.ajustes.get('ajustes')
+  if (ajustes?.planoAnterior) await trocarPlano(ajustes.planoAnterior, db)
 }
 
 /** Cria um treino vazio no primeiro dia livre da semana. */

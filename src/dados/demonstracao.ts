@@ -88,7 +88,7 @@ export interface DadosFicticios {
 }
 
 function academiasFicticias(): Academia[] {
-  const [principal] = academiasDeExemplo() as [Academia]
+  const [principal] = academiasDeExemplo()
   return [
     principal,
     {

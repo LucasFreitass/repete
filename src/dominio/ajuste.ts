@@ -1,6 +1,6 @@
-import { buscarExercicio, existeExercicio } from './catalogo'
+import { buscarExercicio, existeExercicio, nomeGrupo } from './catalogo'
 import { formatarAlvo } from './formato'
-import type { Equipamento, Exercicio, ItemTreino, Orientacao, Treino } from './tipos'
+import type { Equipamento, Exercicio, ItemTreino, Medida, Orientacao, Treino } from './tipos'
 import type { ItemResolvido } from './trocas'
 
 /** Um item como a IA vê: sem a identificação que só importa ao app. */
@@ -28,6 +28,31 @@ export type Aviso =
   | { tipo: 'andamento' }
   | { tipo: 'proposta'; proposta: Proposta }
   | { tipo: 'falha'; mensagem: string }
+
+const nomeMedida: Record<Medida, string> = {
+  carga: 'repetições com carga',
+  corpo: 'repetições sem carga',
+  tempo: 'segundos',
+  livre: 'texto livre',
+}
+
+/** Uma linha por exercício, para a IA escolher pelo código. */
+export const descreverCatalogo = (
+  exercicios: Exercicio[],
+  comAparelhos?: 'com aparelhos',
+): string =>
+  exercicios
+    .map(({ id, nome, grupo, medida, equipamentos, lombar }) =>
+      [
+        id,
+        nome,
+        nomeGrupo[grupo],
+        nomeMedida[medida],
+        ...(comAparelhos ? [equipamentos.join(' + ') || 'sem aparelho'] : []),
+        ...(lombar ? ['exige da lombar'] : []),
+      ].join(' | '),
+    )
+    .join('\n')
 
 export const LIMITE_DO_TEXTO = 500
 const MAXIMO_DE_ITENS = 12
@@ -153,9 +178,13 @@ export function estimarMinutos(itens: ItemProposto[]): number {
   return Math.round(segundos / 60)
 }
 
+/** Duração para mostrar no plano, de cinco em cinco minutos. */
+export const minutosDoTreino = (itens: ItemProposto[]): number =>
+  Math.max(5, Math.round(estimarMinutos(itens) / 5) * 5)
+
 /** Treino do plano com a proposta aceita e a duração refeita. */
 export const treinoAjustado = (treino: Treino, itens: ItemTreino[]): Treino => ({
   ...treino,
   itens,
-  minutos: Math.max(5, Math.round(estimarMinutos(itens) / 5) * 5),
+  minutos: minutosDoTreino(itens),
 })

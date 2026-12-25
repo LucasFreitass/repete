@@ -71,6 +71,12 @@ const item = (i: Objeto) =>
   numero(i.max) &&
   numero(i.descanso)
 
+const treino = (t: Objeto) => texto(t.id) && texto(t.nome) && listaDe(t.itens, item)
+const troca = (t: Objeto) => texto(t.academiaId) && texto(t.itemId) && exercicio(t.exercicioId)
+const planoGuardado = (valor: unknown) =>
+  valor === undefined ||
+  (objeto(valor) && listaDe(valor.treinos, treino) && listaDe(valor.trocas, troca))
+
 /** Lê o arquivo e confere tudo antes de tocar nos dados atuais. */
 export function lerBackup(conteudo: string): Backup {
   let dados: unknown
@@ -92,11 +98,8 @@ export function lerBackup(conteudo: string): Backup {
       (a) =>
         texto(a.id) && texto(a.nome) && Array.isArray(a.equipamentos) && Array.isArray(a.jogos),
     ) &&
-    listaDe(dados.treinos, (t) => texto(t.id) && texto(t.nome) && listaDe(t.itens, item)) &&
-    listaDe(
-      dados.trocas,
-      (t) => texto(t.academiaId) && texto(t.itemId) && exercicio(t.exercicioId),
-    ) &&
+    listaDe(dados.treinos, treino) &&
+    listaDe(dados.trocas, troca) &&
     listaDe(
       dados.sessoes,
       (s) => texto(s.id) && texto(s.data) && numero(s.inicio) && listaDe(s.itens, item),
@@ -119,6 +122,7 @@ export function lerBackup(conteudo: string): Backup {
     objeto(ajustes) &&
     ajustes.id === 'ajustes' &&
     Array.isArray(ajustes.orientacoes) &&
+    planoGuardado(ajustes.planoAnterior) &&
     (academias as Academia[]).some((academia) => academia.id === ajustes.academiaAtual)
   if (!valido) throw new Error('O backup está incompleto ou danificado. Nada foi alterado.')
   return { ...dados, versao: VERSAO, corpo } as unknown as Backup

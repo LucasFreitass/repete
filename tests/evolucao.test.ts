@@ -2,9 +2,9 @@ import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { describe, expect, it } from 'vitest'
 import { gerarBackup, lerBackup } from '../src/dados/backup'
-import { Banco, comecarComExemplo } from '../src/dados/banco'
+import { Banco, comecarCom } from '../src/dados/banco'
 import { salvarCorpo } from '../src/dados/corpo'
-import { treinosDeExemplo } from '../src/dados/exemplo'
+import { academiasDeExemplo, treinosDeExemplo } from '../src/dados/exemplo'
 import { buscarExercicio } from '../src/dominio/catalogo'
 import {
   horaDeMedir,
@@ -197,7 +197,7 @@ describe('dados da versão anterior', () => {
 
   it('aceita o arquivo exportado antes de existir peso e medidas', async () => {
     const db = new Banco('arquivo-antigo')
-    await comecarComExemplo(db)
+    await comecarCom(academiasDeExemplo(), treinosDeExemplo(), db)
     const { corpo: _, ...antigo } = await gerarBackup(db)
     expect(lerBackup(JSON.stringify({ ...antigo, versao: 1 })).corpo).toEqual([])
     const errado = { ...antigo, corpo: [{ id: '2026-12-23', valores: { peso: 'x' } }] }

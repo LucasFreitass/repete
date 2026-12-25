@@ -37,6 +37,8 @@ Repete fixes these three problems, in that order of priority.
 | Progress | Charts for frequency, weights lifted, body weight and measurements, plus photo comparison. | 2 |
 | Backup | Uploads every change on its own and restores everything on a new device. Photos never leave the phone. | 2 |
 | Changes by text | "I only have dumbbells today" becomes a proposed workout, applied only after you confirm it. | 3 |
+| Start without an account | Pick a three-way split or a five-day plan, or build your own. Workouts adapt to the equipment you check. | 4 |
+| Plans from the AI you already use | The app copies the request, you paste it into Claude or ChatGPT and bring back the answer. You can ask for changes before approving, and go back to the previous plan. | 4 |
 
 ## Design
 
@@ -58,7 +60,7 @@ flowchart LR
   Fn -- validated proposal --> UI
 ```
 
-The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. AI is only used when someone asks for a change, and the whole app works without it.
+The device is the primary source of data. The cloud is a backup, so a weak signal never blocks a workout. AI is only used when someone asks for a change, and the whole app works without it. To build a new plan, the app doesn't call an AI at all: the conversation happens in the assistant the person already uses.
 
 | Folder | Contents |
 |---|---|
@@ -118,6 +120,7 @@ The app also works without AI. It uses the backup account to decide who can ask,
 - [x] **Phase 3:** change the workout by text, tested with a simulated AI
 - [ ] Real AI turned on in the published app (off for now)
 - [ ] Sample text request in the demo
+- [x] **Phase 4:** a start that fits anyone, and plans built with the AI they already use, tested with simulated answers
 
 ## Privacy
 

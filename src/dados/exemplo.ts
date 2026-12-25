@@ -1,5 +1,6 @@
+import { minutosDoTreino } from '../dominio/ajuste'
 import { equipamentos } from '../dominio/catalogo'
-import type { Academia, Ajustes, ItemTreino, Treino } from '../dominio/tipos'
+import type { Academia, Ajustes, Cor, ItemTreino, Treino } from '../dominio/tipos'
 
 const AQUECIMENTO =
   '5 minutos de bicicleta ou elíptico leve e 1 série bem leve do primeiro exercício.'
@@ -145,7 +146,73 @@ export function treinosDeExemplo(): Treino[] {
   ]
 }
 
-export function academiasDeExemplo(): Academia[] {
+/** Plano ABC. Repetido, cada treino aparece duas vezes, de segunda a sábado. */
+export function treinosABC(repetir = false): Treino[] {
+  const base: [string, string, Cor, number, Linha[]][] = [
+    [
+      'a',
+      'Peito, ombros e tríceps',
+      'vermelha',
+      2,
+      [
+        ['supino-maquina', 3, 10, 12, 90],
+        ['supino-inclinado-halteres', 3, 10, 12, 90],
+        ['voador', 3, 12, 12, 60],
+        ['desenvolvimento-maquina', 3, 10, 12, 90],
+        ['elevacao-lateral', 3, 12, 15, 60],
+        ['triceps-corda', 3, 12, 12, 60],
+      ],
+    ],
+    [
+      'b',
+      'Costas e bíceps',
+      'azul',
+      3,
+      [
+        ['puxada-frontal', 3, 10, 12, 90],
+        ['remada-baixa', 3, 10, 12, 90],
+        ['remada-unilateral', 3, 10, 10, 60, porLado],
+        ['face-pull', 3, 15, 15, 60],
+        ['rosca-alternada', 3, 10, 12, 60],
+        ['rosca-martelo', 3, 12, 12, 60],
+      ],
+    ],
+    [
+      'c',
+      'Pernas e core',
+      'amarela',
+      1,
+      [
+        ['leg-press', 3, 10, 12, 90],
+        ['agachamento-goblet', 3, 10, 10, 90],
+        ['extensora', 3, 12, 12, 60],
+        ['flexora', 3, 12, 12, 60],
+        ['elevacao-pelvica', 3, 12, 12, 60],
+        ['panturrilha-leg', 3, 15, 15, 45],
+        ['pallof', 3, 10, 10, 45, porLado],
+      ],
+    ],
+  ]
+  const dias = repetir ? [1, 2, 3, 4, 5, 6] : [1, 3, 5]
+  return dias.map((diaSemana, indice) => {
+    const [letra, nome, cor, prioridade, linhas] = base[indice % 3] as (typeof base)[number]
+    const id = indice < 3 ? letra : `${letra}2`
+    const doTreino = itens(id, linhas)
+    return {
+      id: `abc-${id}`,
+      ordem: indice + 1,
+      nome,
+      diaSemana,
+      cor,
+      minutos: minutosDoTreino(doTreino),
+      aquecimento: AQUECIMENTO,
+      prioridade,
+      itens: doTreino,
+    }
+  })
+}
+
+export function academiasDeExemplo(): [Academia, Academia] {
   return [
     { id: 'principal', nome: 'Academia principal', equipamentos: [...equipamentos], jogos: [] },
     {

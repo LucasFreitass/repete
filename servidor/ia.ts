@@ -1,7 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { lerProposta, type PedidoDeAjuste, type Proposta } from '../src/dominio/ajuste.ts'
-import { buscarExercicio, catalogo, nomeEquipamento, nomeGrupo } from '../src/dominio/catalogo.ts'
-import type { Medida } from '../src/dominio/tipos.ts'
+import {
+  descreverCatalogo,
+  lerProposta,
+  type PedidoDeAjuste,
+  type Proposta,
+} from '../src/dominio/ajuste.ts'
+import { buscarExercicio, catalogo, nomeEquipamento } from '../src/dominio/catalogo.ts'
 
 const MODELO = 'claude-opus-5-6'
 /** Preço por token, em milionésimos de dólar. Muda junto com o modelo. */
@@ -9,24 +13,6 @@ const PRECO = { entrada: 4, saida: 20 }
 /** Inclui o raciocínio, que também é cobrado. */
 const MAXIMO_DE_SAIDA = 8000
 const TEMPO_LIMITE = 150_000
-
-const nomeMedida: Record<Medida, string> = {
-  carga: 'repetições com carga',
-  corpo: 'repetições sem carga',
-  tempo: 'segundos',
-  livre: 'texto livre',
-}
-
-const linhasDoCatalogo = catalogo.map(({ id, nome, grupo, medida, equipamentos, lombar }) =>
-  [
-    id,
-    nome,
-    nomeGrupo[grupo],
-    nomeMedida[medida],
-    equipamentos.length > 0 ? equipamentos.join(' + ') : 'sem aparelho',
-    ...(lombar ? ['exige da lombar'] : []),
-  ].join(' | '),
-)
 
 const INSTRUCOES = `Você ajusta treinos no Repete, um app de musculação. A pessoa conta o que mudou (falta de aparelho, pouco tempo, cansaço, incômodo, preferência) e você devolve o treino inteiro já ajustado. O app mostra a sua proposta ao lado do treino atual, e ela decide se aceita.
 
@@ -47,7 +33,7 @@ Como preencher:
 - Se o pedido não for sobre este treino, ou se não der para atender com o catálogo, devolva itens vazio e explique no resumo.
 
 Catálogo (código | nome | grupo | como se mede | aparelhos):
-${linhasDoCatalogo.join('\n')}`
+${descreverCatalogo(catalogo, 'com aparelhos')}`
 
 const FORMATO = {
   type: 'object',

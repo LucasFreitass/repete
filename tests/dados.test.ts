@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { gerarBackup, lerBackup, restaurarBackup } from '../src/dados/backup'
-import { Banco, comecarComExemplo } from '../src/dados/banco'
+import { Banco, comecarCom } from '../src/dados/banco'
+import { academiasDeExemplo, treinosDeExemplo } from '../src/dados/exemplo'
 import {
   apagarAcademia,
   escolherTroca,
@@ -17,7 +18,7 @@ let contador = 0
 
 beforeEach(async () => {
   db = new Banco(`teste-${contador++}`)
-  await comecarComExemplo(db)
+  await comecarCom(academiasDeExemplo(), treinosDeExemplo(), db)
 })
 afterEach(() => db.delete())
 
