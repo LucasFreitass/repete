@@ -24,6 +24,21 @@ export function disponivel(exercicio: Exercicio, academia: Academia): boolean {
   return exercicio.equipamentos.every((equipamento) => academia.equipamentos.includes(equipamento))
 }
 
+/**
+ * Ao trocar o exercício, "por lado" segue o novo. Quem continua no mesmo
+ * exercício fica com o que a pessoa marcou.
+ */
+export function comLadoDe(item: ItemTreino, exercicio: Exercicio): ItemTreino {
+  if (exercicio.id === item.exercicioId) return item
+  const { porLado: _, ...resto } = item
+  return exercicio.umLadoPorVez ? { ...resto, porLado: true } : resto
+}
+
+/** Troca o exercício do item e mantém as séries e as repetições. */
+export function trocarExercicio(item: ItemTreino, exercicio: Exercicio): ItemTreino {
+  return { ...comLadoDe(item, exercicio), exercicioId: exercicio.id }
+}
+
 /** Decide qual exercício fazer em cada item do treino, na academia informada. */
 export function resolverTreino(
   treino: Treino,
@@ -51,7 +66,8 @@ export function resolverTreino(
     const escolhido = escolhas.get(item.id)
     if (escolhido) {
       const motivo = escolhido === item.exercicioId ? 'plano' : 'escolhida'
-      return { item, original, exercicio: buscarExercicio(escolhido), motivo }
+      const exercicio = buscarExercicio(escolhido)
+      return { item: comLadoDe(item, exercicio), original, exercicio, motivo }
     }
     if (disponivel(original, academia)) {
       return { item, original, exercicio: original, motivo: 'plano' }
@@ -61,7 +77,12 @@ export function resolverTreino(
       .find((opcao) => disponivel(opcao, academia) && !usados.has(opcao.id))
     if (!substituto) return { item, original, exercicio: original, motivo: 'indisponivel' }
     usados.add(substituto.id)
-    return { item, original, exercicio: substituto, motivo: 'automatica' }
+    return {
+      item: comLadoDe(item, substituto),
+      original,
+      exercicio: substituto,
+      motivo: 'automatica',
+    }
   })
 }
 

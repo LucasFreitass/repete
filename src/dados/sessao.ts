@@ -2,7 +2,7 @@ import { buscarExercicio } from '../dominio/catalogo'
 import { proximoItem } from '../dominio/progressao'
 import { dataLocal } from '../dominio/semana'
 import type { Academia, ItemTreino, Serie, Sessao, Treino, Troca } from '../dominio/tipos'
-import { cargaPortatil, resolverTreino } from '../dominio/trocas'
+import { cargaPortatil, resolverTreino, trocarExercicio } from '../dominio/trocas'
 import { banco, novoId } from './banco'
 
 export function sessaoAberta(db = banco): Promise<Sessao | undefined> {
@@ -130,7 +130,10 @@ export async function trocarNaSessao(
   await db.transaction('rw', db.sessoes, db.series, async () => {
     const sessao = await db.sessoes.get(sessaoId)
     if (!sessao) return
-    const itens = sessao.itens.map((item) => (item.id === itemId ? { ...item, exercicioId } : item))
+    const novo = buscarExercicio(exercicioId)
+    const itens = sessao.itens.map((item) =>
+      item.id === itemId ? trocarExercicio(item, novo) : item,
+    )
     await db.sessoes.update(sessaoId, { itens })
     await db.series
       .where('sessaoId')
@@ -150,7 +153,10 @@ export async function corrigirExercicio(
   await db.transaction('rw', db.sessoes, db.series, async () => {
     const sessao = await db.sessoes.get(sessaoId)
     if (!sessao) return
-    const itens = sessao.itens.map((item) => (item.id === itemId ? { ...item, exercicioId } : item))
+    const novo = buscarExercicio(exercicioId)
+    const itens = sessao.itens.map((item) =>
+      item.id === itemId ? trocarExercicio(item, novo) : item,
+    )
     await db.sessoes.update(sessaoId, { itens })
     await db.series
       .where('sessaoId')

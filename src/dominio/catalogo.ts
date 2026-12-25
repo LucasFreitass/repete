@@ -236,6 +236,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['halteres', 'banco'],
     incremento: 2,
+    umLadoPorVez: true,
     substitutos: ['remada-apoiada', 'remada-baixa'],
     lombar: {
       aviso: 'O tronco fica inclinado. Mantenha a mão firme no banco e a coluna reta.',
@@ -428,6 +429,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['polia'],
     incremento: 1,
+    umLadoPorVez: true,
     substitutos: ['face-pull', 'crucifixo-inverso-halteres'],
     passos: [
       'Polia na altura do cotovelo, com o corpo de lado para ela.',
@@ -580,6 +582,7 @@ const lista: Base[] = [
     equipamentos: ['halteres'],
     incremento: 1,
     doisPesos: true,
+    umLadoPorVez: true,
     substitutos: ['leg-press', 'agachamento-goblet'],
     passos: [
       'Em pé, com um halter em cada mão.',
@@ -768,6 +771,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['polia'],
     incremento: 1,
+    umLadoPorVez: true,
     substitutos: ['abducao-maquina', 'abducao-deitado'],
     passos: [
       'Prenda a tornozeleira na polia baixa e fique de lado para ela.',
@@ -787,6 +791,7 @@ const lista: Base[] = [
     medida: 'corpo',
     equipamentos: [],
     incremento: 0,
+    umLadoPorVez: true,
     substitutos: ['abducao-maquina', 'abducao-polia'],
     passos: [
       'Deite de lado, com a perna de baixo levemente dobrada.',
@@ -807,6 +812,7 @@ const lista: Base[] = [
     medida: 'carga',
     equipamentos: ['polia'],
     incremento: 2,
+    umLadoPorVez: true,
     substitutos: ['dead-bug', 'prancha-lateral', 'prancha'],
     passos: [
       'Polia na altura do peito, com o corpo de lado para ela.',
@@ -843,6 +849,7 @@ const lista: Base[] = [
     medida: 'tempo',
     equipamentos: [],
     incremento: 0,
+    umLadoPorVez: true,
     substitutos: ['prancha', 'dead-bug'],
     passos: [
       'Deite de lado, com o cotovelo embaixo do ombro.',
@@ -862,6 +869,7 @@ const lista: Base[] = [
     medida: 'corpo',
     equipamentos: [],
     incremento: 0,
+    umLadoPorVez: true,
     substitutos: ['perdigueiro', 'prancha'],
     passos: [
       'Deite de costas, com os braços para cima e os joelhos a 90 graus.',
@@ -880,6 +888,7 @@ const lista: Base[] = [
     medida: 'corpo',
     equipamentos: [],
     incremento: 0,
+    umLadoPorVez: true,
     substitutos: ['dead-bug', 'prancha'],
     passos: [
       'Fique em quatro apoios, com a coluna reta.',

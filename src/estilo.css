@@ -680,6 +680,9 @@ section > .linha-treino,
 .campos.dois {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.campos .chave {
+  grid-column: 1 / -1;
+}
 .como-anotar {
   grid-column: 1 / -1;
   margin-top: -2px;

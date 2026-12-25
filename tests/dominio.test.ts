@@ -17,7 +17,12 @@ import {
   treinoSugerido,
 } from '../src/dominio/semana'
 import type { Academia, ItemTreino, Sessao, Treino } from '../src/dominio/tipos'
-import { cargaPortatil, opcoesDeTroca, resolverTreino } from '../src/dominio/trocas'
+import {
+  cargaPortatil,
+  opcoesDeTroca,
+  resolverTreino,
+  trocarExercicio,
+} from '../src/dominio/trocas'
 
 const [principal, praia] = academiasDeExemplo() as [Academia, Academia]
 const treinos = treinosDeExemplo()
@@ -94,6 +99,31 @@ describe('troca por academia', () => {
     const opcoes = opcoesDeTroca(buscarExercicio('desenvolvimento-maquina'), praia)
     expect(opcoes[0]?.id).toBe('desenvolvimento-halteres')
     expect(opcoes.some((o) => o.id === 'crucifixo-inverso-maquina')).toBe(false)
+  })
+
+  it('marca "por lado" conforme o exercício que entra', () => {
+    const deadBug = treino('superior-2').itens.at(-1) as ItemTreino
+    const pallof = trocarExercicio(deadBug, buscarExercicio('pallof'))
+    expect(pallof).toMatchObject({ exercicioId: 'pallof', series: 3, porLado: true })
+    expect(trocarExercicio(pallof, buscarExercicio('prancha'))).not.toHaveProperty('porLado')
+
+    // Sem mudar de exercício, vale o que a pessoa marcou.
+    const desmarcado = { ...pallof, porLado: false }
+    expect(trocarExercicio(desmarcado, buscarExercicio('pallof')).porLado).toBe(false)
+  })
+
+  it('tira "por lado" quando a academia pede um substituto com os dois lados', () => {
+    const semBanco: Academia = { ...principal, equipamentos: ['polia'] }
+    const [remada] = resolverTreino(treino('superior-2'), semBanco, [])
+    expect(remada?.exercicio.id).toBe('remada-baixa')
+    expect(remada?.item.porLado).toBeUndefined()
+    expect(remada?.item.exercicioId).toBe('remada-unilateral')
+  })
+
+  it('o plano de exemplo concorda com o catálogo sobre "por lado"', () => {
+    for (const { exercicioId, porLado } of treinos.flatMap((t) => t.itens)) {
+      expect(porLado, exercicioId).toBe(buscarExercicio(exercicioId).umLadoPorVez)
+    }
   })
 
   it('separa carga de aparelho e carga de peso livre', () => {

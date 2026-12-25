@@ -2,7 +2,13 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { gerarBackup, lerBackup, restaurarBackup } from '../src/dados/backup'
 import { Banco, comecarComExemplo } from '../src/dados/banco'
-import { apagarAcademia, escolherTroca, mudarAcademia, salvarTreino } from '../src/dados/plano'
+import {
+  apagarAcademia,
+  escolherTroca,
+  mudarAcademia,
+  novoItem,
+  salvarTreino,
+} from '../src/dados/plano'
 import * as sessoes from '../src/dados/sessao'
 import type { Academia, Treino } from '../src/dominio/tipos'
 
@@ -179,6 +185,11 @@ describe('plano e academias', () => {
     )
     await escolherTroca(antes, item, item.exercicioId, db)
     expect(await db.trocas.count()).toBe(0)
+  })
+
+  it('já inclui "por lado" nos exercícios feitos de um lado por vez', () => {
+    expect(novoItem('pallof').porLado).toBe(true)
+    expect(novoItem('leg-press')).not.toHaveProperty('porLado')
   })
 
   it('nunca apaga a última academia', async () => {

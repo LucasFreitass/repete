@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Redirect, useLocation } from 'wouter'
+import { Chave } from '../componentes/Chave'
 import { EscolherExercicio } from '../componentes/EscolherExercicio'
 import { Confirmar } from '../componentes/Folha'
 import { ListaExercicios } from '../componentes/ListaExercicios'
@@ -10,7 +11,7 @@ import { iniciarSessao } from '../dados/sessao'
 import { buscarExercicio } from '../dominio/catalogo'
 import { diasLongos } from '../dominio/semana'
 import type { Cor, ItemTreino, Treino } from '../dominio/tipos'
-import { resolverTreino } from '../dominio/trocas'
+import { resolverTreino, trocarExercicio } from '../dominio/trocas'
 import { useDados } from '../ganchos'
 import { prepararSom } from '../som'
 
@@ -159,6 +160,13 @@ function EditarItem(props: PropsItem) {
               aoMudar({ ...item, max, min: Math.min(max, item.min) })
             }}
           />
+          <Chave
+            ligada={item.porLado === true}
+            aoMudar={(porLado) => aoMudar({ ...item, porLado })}
+          >
+            Por lado
+            <small>Repete cada série dos dois lados</small>
+          </Chave>
         </div>
       )}
       <footer>
@@ -194,10 +202,10 @@ function Editor({ treino, aoFechar }: { treino: Treino; aoFechar: () => void }) 
     if (escolha === 'novo') mudarItens([...rascunho.itens, novoItem(exercicioId)])
     else if (escolha) {
       // Se a forma de contar mudou, as séries e repetições antigas não servem.
-      const mesma =
-        buscarExercicio(exercicioId).medida === buscarExercicio(escolha.exercicioId).medida
+      const exercicio = buscarExercicio(exercicioId)
+      const mesma = exercicio.medida === buscarExercicio(escolha.exercicioId).medida
       const novo = mesma
-        ? { ...escolha, exercicioId }
+        ? trocarExercicio(escolha, exercicio)
         : { ...novoItem(exercicioId), id: escolha.id }
       mudarItens(rascunho.itens.map((item) => (item.id === escolha.id ? novo : item)))
     }

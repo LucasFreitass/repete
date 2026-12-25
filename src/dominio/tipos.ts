@@ -31,6 +31,8 @@ export interface Exercicio {
   incremento: number
   /** Dois halteres ou duas polias, em que se anota o peso de um só. */
   doisPesos?: true
+  /** Cada série é feita de um lado e depois do outro. */
+  umLadoPorVez?: true
   /** Do melhor substituto para o pior. */
   substitutos: string[]
   /** Presente quando o exercício exige mais da lombar. */

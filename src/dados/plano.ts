@@ -52,8 +52,8 @@ export async function apagarTreino(treinoId: string, db = banco): Promise<void> 
 }
 
 export function novoItem(exercicioId: string): ItemTreino {
-  const { medida } = buscarExercicio(exercicioId)
-  const base = { id: novoId(), exercicioId }
+  const { medida, umLadoPorVez } = buscarExercicio(exercicioId)
+  const base = { id: novoId(), exercicioId, ...(umLadoPorVez && { porLado: true }) }
   if (medida === 'livre') {
     return { ...base, series: 1, min: 1, max: 1, descanso: 0, alvo: '10 min' }
   }

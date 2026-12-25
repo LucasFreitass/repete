@@ -134,6 +134,34 @@ test('edita o plano e avisa quando o exercício exige da lombar', async ({ page 
   await expect(page.getByRole('heading', { level: 1 })).not.toContainText('terra romeno')
 })
 
+test('troca o exercício no plano e escolhe se conta por lado', async ({ page }) => {
+  await abrir(page)
+  await botao(page, 'Começar com o treino pronto').click()
+  await page.getByRole('link', { name: 'Semana' }).click()
+  await page.getByRole('link', { name: /Costas e peito/ }).click()
+  const pallof = page.getByRole('listitem').filter({ hasText: 'Pallof press' })
+
+  await botao(page, 'Editar treino').click()
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Dead bug' })
+    .getByRole('button', { name: 'Trocar' })
+    .click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Pallof press/ })
+    .click()
+  await expect(pallof.getByRole('checkbox', { name: /Por lado/ })).toBeChecked()
+  await botao(page, 'Salvar treino').click()
+  await expect(pallof).toContainText('por lado')
+
+  await botao(page, 'Editar treino').click()
+  await pallof.getByRole('checkbox', { name: /Por lado/ }).uncheck()
+  await botao(page, 'Salvar treino').click()
+  await expect(pallof).toBeVisible()
+  await expect(pallof).not.toContainText('por lado')
+})
+
 test('sugere subir a carga e respeita o que foi digitado', async ({ page }) => {
   await abrir(page)
   await botao(page, 'Começar com o treino pronto').click()
