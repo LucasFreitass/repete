@@ -7,6 +7,24 @@ const ENTRE_TENTATIVAS = 2_000
 /** A IA respondeu que não dá, então tentar de novo não resolve. */
 export class FalhaNoAjuste extends Error {}
 
+let ligada: boolean | null = null
+
+/** O que já se sabe nesta abertura do app, para o botão não piscar. */
+export const iaConhecida = () => ligada === true
+
+/** Só há IA quando o servidor tem a chave. Sem internet, vale como desligada. */
+export async function iaLigada(): Promise<boolean> {
+  if (ligada === null) {
+    try {
+      const resposta = await fetch('/api/ajuste')
+      ligada = (await resposta.json()).ligada === true
+    } catch {
+      return false
+    }
+  }
+  return ligada
+}
+
 async function tentar(pedido: PedidoDeAjuste, sinal: AbortSignal): Promise<Proposta> {
   const resposta = await fetch('/api/ajuste', {
     method: 'POST',

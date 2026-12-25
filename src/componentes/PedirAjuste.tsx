@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'wouter'
-import { pedirAjuste } from '../dados/assistente'
+import { iaConhecida, iaLigada, pedirAjuste } from '../dados/assistente'
 import { novoId } from '../dados/banco'
 import { temNuvem } from '../dados/nuvem'
 import { salvarTreino } from '../dados/plano'
@@ -192,11 +192,18 @@ function PedirAjuste({ treino, itens, aoFechar }: Props) {
   )
 }
 
-/** Só aparece para quem tem conta, porque cada pedido à IA é pago. */
+/** Só aparece com a IA ligada e para quem tem conta, porque cada pedido é pago. */
 export function BotaoDeAjuste({ treino, itens }: Omit<Props, 'aoFechar'>) {
   const { aberta, ligacao } = useDados()
   const [pedindo, setPedindo] = useState(false)
-  if (!temNuvem || !ligacao || ligacao.pausada || aberta || itens.length === 0) return null
+  const [ligada, setLigada] = useState(iaConhecida)
+  const temConta = temNuvem && ligacao !== undefined && !ligacao.pausada
+
+  useEffect(() => {
+    if (temConta) void iaLigada().then(setLigada)
+  }, [temConta])
+
+  if (!temConta || !ligada || aberta || itens.length === 0) return null
   return (
     <>
       <button type="button" className="texto-botao" onClick={() => setPedindo(true)}>

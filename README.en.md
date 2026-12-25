@@ -102,7 +102,7 @@ The app also works without AI. It uses the backup account to decide who can ask,
 
 1. In `wrangler.jsonc`, replace `SUPABASE_URL` and `SUPABASE_KEY` with yours and set the monthly spending limit in `LIMITE_MENSAL_USD`.
 2. Publish with `npm run build` and `npx wrangler deploy`.
-3. On Cloudflare, add your Claude API key as a secret named `ANTHROPIC_API_KEY`.
+3. On Cloudflare, add your Claude API key as a secret named `ANTHROPIC_API_KEY`. Without it, the change button stays hidden.
 
 ## Roadmap
 
@@ -116,7 +116,7 @@ The app also works without AI. It uses the backup account to decide who can ask,
 - [ ] Restore test on an iPhone
 - [x] Demo mode, to try it without an account
 - [x] **Phase 3:** change the workout by text, tested with a simulated AI
-- [ ] Real AI turned on in the published app
+- [ ] Real AI turned on in the published app (off for now)
 - [ ] Sample text request in the demo
 
 ## Privacy

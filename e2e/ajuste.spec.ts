@@ -109,3 +109,12 @@ test('repetir o mesmo pedido devolve a mesma resposta, sem chamar a IA de novo',
   expect(await pedir(id)).toEqual(primeira)
   expect(await pedir(`${id}-outro`)).not.toEqual(primeira)
 })
+
+test('esconde o botão enquanto a IA está desligada', async ({ page }, info) => {
+  await page.route('**/api/ajuste', (rota) => rota.fulfill({ json: { ligada: false } }))
+  const consulta = page.waitForResponse('**/api/ajuste')
+  await entrarNaConta(page, `sem-ia-${info.project.name}-${info.retry}@exemplo.com`)
+  await consulta
+  await expect(titulo(page)).toHaveText('Pernas')
+  await expect(botao(page, 'Pedir um ajuste')).toBeHidden()
+})

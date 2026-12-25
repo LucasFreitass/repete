@@ -100,7 +100,7 @@ O app também funciona sem IA. Ela usa a conta do backup para saber quem pode pe
 
 1. No `wrangler.jsonc`, troque `SUPABASE_URL` e `SUPABASE_KEY` pelos seus e escolha o limite de gasto por mês em `LIMITE_MENSAL_USD`.
 2. Publique com `npm run build` e `npx wrangler deploy`.
-3. Na Cloudflare, cadastre a chave da API do Claude como segredo, com o nome `ANTHROPIC_API_KEY`.
+3. Na Cloudflare, cadastre a chave da API do Claude como segredo, com o nome `ANTHROPIC_API_KEY`. Sem ela, o botão de ajuste não aparece.
 
 ## Andamento
 
@@ -114,7 +114,7 @@ O app também funciona sem IA. Ela usa a conta do backup para saber quem pode pe
 - [ ] Teste de restauração em um iPhone
 - [x] Modo demonstração, para testar sem criar conta
 - [x] **Fase 3:** ajuste do treino por texto, testado com uma IA simulada
-- [ ] IA de verdade ligada no app publicado
+- [ ] IA de verdade ligada no app publicado (desligada por enquanto)
 - [ ] Exemplo do ajuste por texto na demonstração
 
 ## Privacidade

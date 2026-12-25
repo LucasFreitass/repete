@@ -134,7 +134,12 @@ function lerPedido(texto: string): PedidoDeAjuste | null {
 export default {
   async fetch(entrada, env) {
     if (new URL(entrada.url).pathname !== '/api/ajuste') return falha(404, 'Não encontrado.')
-    if (entrada.method !== 'POST') return falha(405, 'Use POST.')
+    // O app pergunta antes, para só mostrar o botão quando houver IA.
+    if (entrada.method === 'GET') {
+      const ligada = Boolean(env.ANTHROPIC_API_KEY)
+      return Response.json({ ligada }, { headers: { 'Cache-Control': 'no-store' } })
+    }
+    if (entrada.method !== 'POST') return falha(405, 'Use GET ou POST.')
     if (!env.ANTHROPIC_API_KEY) return falha(503, 'A IA ainda não foi ligada neste app.')
     if (!(await temConta(entrada, env))) {
       return falha(401, 'Entre de novo na conta do backup, em Ajustes, para usar a IA.')
