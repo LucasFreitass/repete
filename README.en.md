@@ -120,7 +120,7 @@ The app also works without AI. It uses the backup account to decide who can ask,
 - [x] **Phase 3:** change the workout by text, tested with a simulated AI
 - [ ] Real AI turned on in the published app (off for now)
 - [ ] Sample text request in the demo
-- [x] **Phase 4:** a start that fits anyone, and plans built with the AI they already use, tested with simulated answers
+- [x] **Phase 4:** a start that fits anyone, and plans built with the AI they already use, tested with Claude on an iPhone
 
 ## Privacy
 

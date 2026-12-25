@@ -118,7 +118,7 @@ O app também funciona sem IA. Ela usa a conta do backup para saber quem pode pe
 - [x] **Fase 3:** ajuste do treino por texto, testado com uma IA simulada
 - [ ] IA de verdade ligada no app publicado (desligada por enquanto)
 - [ ] Exemplo do ajuste por texto na demonstração
-- [x] **Fase 4:** começo para qualquer pessoa e plano montado com a IA que ela já usa, testado com respostas simuladas
+- [x] **Fase 4:** começo para qualquer pessoa e plano montado com a IA que ela já usa, testado com o Claude em um iPhone
 
 ## Privacidade
 
